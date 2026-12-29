@@ -22,15 +22,23 @@ import SectionHeader from '@/components/typography/SectionHeader.vue'
 import AreaMap from './AreaMap.vue'
 import type {MapCorner} from './AreaMap.vue'
 import {money} from '~/util/format'
+import type {AreaChoice} from './jobChoice'
 
 /**
  * The areas the player stored in game with `/order job area`: see one from above, post a dig, terraform, harvest or
  * build job on it, or delete it. A build job's schematic is chosen, turned and placed on the map; it stands on the
  * ground as if the player stood at its origin in game. A job is posted on the server whose world holds the area, where
  * its height and land are checked as in game; the price and the order fee are taken at once.
+ * Opened for one kind of job picked on the Jobs page, it starts with that kind, opens the only stored area by itself
+ * and can be closed again.
  */
+const props = defineProps<{
+  kind?: AreaChoice
+}>()
+
 const emit = defineEmits<{
   posted: [details: JobDetails]
+  close: []
 }>()
 
 const {t, locale} = useI18n()
@@ -61,7 +69,7 @@ const schematics = computed(() => [
 const footprint = computed(() => fit.value ? {...place.value, width: fit.value.width, length: fit.value.length} : null)
 const list = ref<AreaList | null>(null)
 const chosen = ref<AreaRow | null>(null)
-const kind = ref<string>('dig')
+const kind = ref<string>(props.kind ?? 'dig')
 const title = ref('')
 const price = ref<number | undefined>()
 const hours = ref<number | undefined>(24)
@@ -79,8 +87,14 @@ const ready = computed(() => chosen.value !== null
     && (!fillSupplied.value || fillBlock.value.trim().length > 0)
     && (kind.value !== 'build' || (fit.value !== null && (!(fit.value.cost > (price.value ?? 0)) || belowCost.value || supplied.value))))
 
+watch(() => props.kind, preset => {
+  if (preset) kind.value = preset
+})
+
 onMounted(async () => {
   list.value = await loading.run('jobs.areas.list', {})
+  const only = list.value?.areas.length === 1 ? list.value.areas[0] : undefined
+  if (props.kind && only) await open(only)
 })
 
 /**
@@ -198,7 +212,8 @@ async function remove(area: AreaRow): Promise<void> {
 <template>
   <PanelBox v-if="list" :aria-label="t('jobs.areas.title')" data-testid="job-areas">
     <template #head>
-      <SectionHeader>{{ t('jobs.areas.title') }}</SectionHeader>
+      <SectionHeader>{{ props.kind ? t('jobs.areas.titleFor', {kind: t(`jobs.kind.${props.kind}`)}) : t('jobs.areas.title') }}</SectionHeader>
+      <SecondaryButton v-if="props.kind" data-testid="job-areas-close" @click="emit('close')">{{ t('jobs.post.close') }}</SecondaryButton>
     </template>
     <div class="flex flex-col gap-3 p-3 text-sm">
       <MutedText tag="p">{{ t('jobs.areas.intro', {max: list.max}) }}</MutedText>

@@ -11,9 +11,10 @@ access to just that area while it works, and is paid when the work checks out. F
 the work is done.
 
 The **Jobs** page of the [dashboard](./dashboard.md#jobs) lists your jobs, the jobs your company works on and the open
-ones. Post a contract there, and open a job to take every step you may take: describe, approve, reject, dispute, give
-more time, cancel. Jobs in an area need a selection in the world, so they are posted in game, and dig, terraform and
-build jobs are finished in game too, where their area is checked.
+ones. **Post a job** there asks first what kind of work it is: a contract opens its form, dig, terraform, harvest and
+build open your stored areas with that kind already chosen. Open a job to take every step you may take: describe,
+approve, reject, dispute, give more time, cancel. An area needs a selection in the world, so it is stored in game first;
+dig, terraform and build jobs are finished in game too, where their area is checked.
 
 In game, `/order job` and `/company job` open the same kind of menu: a list of jobs, each opening the job with buttons
 for what you may do now, as a chat menu or as a dialog where the server shows dialogs. Steps that change a job for
@@ -50,8 +51,9 @@ have a few jobs waiting at once.
 
 - **Mark an area**, then post it: `/order job dig <price> <hours> <title>`. See [Areas](#areas) for marking one;
   a WorldEdit selection (`//pos1`, `//pos2`) works too.
-- **Post it on a stored area on the dashboard:** under **Your areas** on the Jobs page, pick an area and post a dig,
-  terraform, harvest or build job on it, even while you are not online.
+- **Post it on a stored area on the dashboard:** on the Jobs page, press **Post a job**, pick dig, terraform, harvest
+  or build, then the area, even while you are not online. **Your areas** further down does the same, with the kind
+  chosen in the form.
 - **Or use your whole plot:** stand on the ground of your plot and post
   `/order job dig plot <price> <hours> <depth> <title>`. The area is the plot, from the block below your feet down
   `depth` blocks.
