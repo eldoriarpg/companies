@@ -1318,7 +1318,6 @@ export default {
         columnVersus: 'Ggü. Ø',
         columnPayout: 'Auszahlung',
         details: 'Auftragsdetails',
-        anonymous: 'Der Auftraggeber bleibt anonym',
         byServer: 'Vom Server erstellt',
         serverBadge: 'Server',
         eventBadge: 'Event',
