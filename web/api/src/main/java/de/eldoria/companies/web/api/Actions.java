@@ -205,6 +205,41 @@ public final class Actions {
     public static final String COMPANY_DISBAND = "company.disband";
 
     /**
+     * Joins a company that is open to everyone.
+     */
+    public static final String JOIN = "company.join";
+
+    /**
+     * Applies to a company that takes applications.
+     */
+    public static final String JOIN_APPLY = "company.join.apply";
+
+    /**
+     * Takes back the player's own application to a company.
+     */
+    public static final String JOIN_WITHDRAW = "company.join.withdraw";
+
+    /**
+     * Accepts an invite of a company, which makes the player a member.
+     */
+    public static final String JOIN_INVITE_ACCEPT = "company.join.invite.accept";
+
+    /**
+     * Declines an invite of a company.
+     */
+    public static final String JOIN_INVITE_DENY = "company.join.invite.deny";
+
+    /**
+     * Returns a page of the server's companies, searched, filtered and sorted.
+     */
+    public static final String COMPANIES_LIST = "companies.list";
+
+    /**
+     * Returns the public profile of one company, with what the player can do about joining it.
+     */
+    public static final String COMPANIES_PROFILE = "companies.profile";
+
+    /**
      * Returns a page of the inbox.
      */
     public static final String INBOX_PAGE = "inbox.page";
@@ -820,6 +855,13 @@ public final class Actions {
             PERKS_BUY,
             COMPANY_CREATE,
             COMPANY_DISBAND,
+            JOIN,
+            JOIN_APPLY,
+            JOIN_WITHDRAW,
+            JOIN_INVITE_ACCEPT,
+            JOIN_INVITE_DENY,
+            COMPANIES_LIST,
+            COMPANIES_PROFILE,
             INBOX_PAGE,
             INBOX_READ_ALL,
             INBOX_CLEAR,

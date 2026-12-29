@@ -38,6 +38,8 @@ class ActionsTest {
         assertEquals(Features.ORDERS_CREATE, Actions.feature(Actions.ORDERS_ITEMS));
         assertEquals(Features.COMPANY_MEMBERS, Actions.feature(Actions.MEMBERS_KICK));
         assertEquals(Features.COMPANY_CREATE, Actions.feature(Actions.COMPANY_CREATE));
+        assertEquals(Features.COMPANY_JOIN, Actions.feature(Actions.JOIN_INVITE_ACCEPT));
+        assertEquals(Features.COMPANIES, Actions.feature(Actions.COMPANIES_PROFILE));
         assertEquals(Features.ADMIN_ORDERS, Actions.feature(Actions.ADMIN_ORDERS_CANCEL));
         assertEquals(Features.ADMIN_COMPANIES, Actions.feature(Actions.ADMIN_COMPANIES_TREASURY_GIVE));
         assertNull(Actions.feature("orders.browsing"));
