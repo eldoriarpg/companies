@@ -107,14 +107,17 @@ test.describe('jobs', () => {
 
         const kinds = page.getByTestId('job-kinds')
         await expect(kinds.getByRole('button')).toHaveCount(6)
+        await expect(kinds.getByTestId('job-kind-contract')).toBeFocused()
         await kinds.getByTestId('job-kind-harvest').click()
 
         const areas = page.getByTestId('job-areas')
         await expect(areas).toHaveCount(1)
         await expect(areas.getByRole('heading', {name: 'Harvest: choose an area'})).toBeVisible()
         await expect(areas.getByTestId('job-areas-form').getByLabel('Kind')).toHaveValue('harvest')
+        await areas.getByTestId('job-areas-form').getByLabel('Kind').selectOption('dig')
+        await expect(areas.getByRole('heading', {name: 'Dig: choose an area'})).toBeVisible()
         await areas.getByTestId('job-areas-close').click()
-        await expect(page.getByTestId('job-post')).toBeVisible()
+        await expect(page.getByTestId('job-post')).toBeFocused()
         await expect(page.getByTestId('job-areas').getByTestId('job-areas-form')).toHaveCount(0)
     })
 

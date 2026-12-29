@@ -11,8 +11,8 @@ access to just that area while it works, and is paid when the work checks out. F
 the work is done.
 
 The **Jobs** page of the [dashboard](./dashboard.md#jobs) lists your jobs, the jobs your company works on and the open
-ones. **Post a job** there asks first what kind of work it is: a contract opens its form, dig, terraform, harvest and
-build open your stored areas with that kind already chosen. Open a job to take every step you may take: describe,
+ones. **Post a job** there first shows the kinds of work: a contract opens its form, dig, terraform, harvest and build
+open your stored areas with that kind already chosen. Open a job to take every step you may take: describe,
 approve, reject, dispute, give more time, cancel. An area needs a selection in the world, so it is stored in game first;
 dig, terraform and build jobs are finished in game too, where their area is checked.
 

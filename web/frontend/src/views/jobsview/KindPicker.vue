@@ -33,8 +33,8 @@ const {t} = useI18n()
     </template>
     <MutedText tag="p" class="px-3 pt-3">{{ t('jobs.post.lead') }}</MutedText>
     <PlainList>
-      <li v-for="choice in JOB_CHOICES" :key="choice">
-        <RowButton :data-testid="`job-kind-${choice}`" @click="$emit('pick', choice)">
+      <li v-for="(choice, index) in JOB_CHOICES" :key="choice">
+        <RowButton :data-testid="`job-kind-${choice}`" :data-autofocus="index === 0 || undefined" @click="$emit('pick', choice)">
           <span class="flex min-w-0 flex-col gap-0.5">
             <RowTitle>{{ t(`jobs.kind.${choice}`) }}</RowTitle>
             <MutedText>{{ t(`jobs.post.explain.${choice}`) }}</MutedText>

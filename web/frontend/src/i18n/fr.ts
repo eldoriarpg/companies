@@ -1747,12 +1747,12 @@ export default {
         post: {
             open: "Publier un travail",
             title: "Publier un travail",
-            lead: "De quel travail s'agit-il ?",
+            lead: "De quel travail s’agit-il ?",
             close: "Fermer",
             explain: {
-                contract: "Décris le travail en mots ; tu l'acceptes quand il est fini.",
-                dig: "Une entreprise creuse chaque bloc d'une de tes zones.",
-                terraform: "Une entreprise nivelle une de tes zones jusqu'à une hauteur.",
+                contract: "Décris le travail en mots ; tu l’acceptes quand il est fini.",
+                dig: "Une entreprise creuse chaque bloc d’une de tes zones.",
+                terraform: "Une entreprise nivelle une de tes zones jusqu’à une hauteur.",
                 harvest: "Une entreprise récolte un champ dans une de tes zones et est payée par objet.",
                 build: "Une entreprise construit une schematic dans une de tes zones.",
             },

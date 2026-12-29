@@ -87,10 +87,6 @@ const ready = computed(() => chosen.value !== null
     && (!fillSupplied.value || fillBlock.value.trim().length > 0)
     && (kind.value !== 'build' || (fit.value !== null && (!(fit.value.cost > (price.value ?? 0)) || belowCost.value || supplied.value))))
 
-watch(() => props.kind, preset => {
-  if (preset) kind.value = preset
-})
-
 onMounted(async () => {
   list.value = await loading.run('jobs.areas.list', {})
   const only = list.value?.areas.length === 1 ? list.value.areas[0] : undefined
@@ -212,7 +208,7 @@ async function remove(area: AreaRow): Promise<void> {
 <template>
   <PanelBox v-if="list" :aria-label="t('jobs.areas.title')" data-testid="job-areas">
     <template #head>
-      <SectionHeader>{{ props.kind ? t('jobs.areas.titleFor', {kind: t(`jobs.kind.${props.kind}`)}) : t('jobs.areas.title') }}</SectionHeader>
+      <SectionHeader>{{ props.kind ? t('jobs.areas.titleFor', {kind: t(`jobs.kind.${kind}`)}) : t('jobs.areas.title') }}</SectionHeader>
       <SecondaryButton v-if="props.kind" data-testid="job-areas-close" @click="emit('close')">{{ t('jobs.post.close') }}</SecondaryButton>
     </template>
     <div class="flex flex-col gap-3 p-3 text-sm">
