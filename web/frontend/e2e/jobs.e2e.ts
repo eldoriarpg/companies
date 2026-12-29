@@ -113,6 +113,7 @@ test.describe('jobs', () => {
         const areas = page.getByTestId('job-areas')
         await expect(areas).toHaveCount(1)
         await expect(areas.getByRole('heading', {name: 'Harvest: choose an area'})).toBeVisible()
+        await expect(areas.getByTestId('job-areas-close')).toBeFocused()
         await expect(areas.getByTestId('job-areas-form').getByLabel('Kind')).toHaveValue('harvest')
         await areas.getByTestId('job-areas-form').getByLabel('Kind').selectOption('dig')
         await expect(areas.getByRole('heading', {name: 'Dig: choose an area'})).toBeVisible()

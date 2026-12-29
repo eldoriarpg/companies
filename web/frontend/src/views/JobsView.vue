@@ -33,7 +33,8 @@ import {money} from '~/util/format'
  * jobs companies may take, and the player's own jobs, and the player's uploaded schematics for build jobs. Posting a
  * job starts with the kind of work: a contract opens its form, any other kind opens the player's stored areas above
  * the lists with that kind already set, in place of the lower areas panel. Each of these steps moves the focus into
- * what it opened, and closing moves it back to the button that starts posting. A job's page opens beside the lists
+ * what it opened, and closing moves it back to the button that starts posting; a posted job opens instead, and its
+ * page takes the focus where it does. A job's page opens beside the lists
  * from tablet width and as a sheet on a phone; the address names it.
  */
 const {t, locale} = useI18n()
@@ -66,7 +67,13 @@ const sections = computed(() => {
   return shown
 })
 
+let postedJob = false
+
 watch([choosing, posting], async () => {
+  if (postedJob) {
+    postedJob = false
+    return
+  }
   await nextTick()
   const area = postingArea.value
   const target = area?.querySelector<HTMLElement>('[data-autofocus]') ?? area?.querySelector<HTMLElement>('input, select, textarea, button')
@@ -86,6 +93,7 @@ function closePosting(): void {
 }
 
 function posted(details: JobDetails): void {
+  postedJob = true
   posting.value = null
   jobs.changed(details)
   selection.open(details.job.id)
