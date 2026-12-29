@@ -5,7 +5,7 @@
  */
 <script lang="ts" setup>
 import type {ComponentPublicInstance} from 'vue'
-import {useElementSize, useNow, usePreferredReducedMotion} from '@vueuse/core'
+import {useElementSize, useNow, usePreferredReducedMotion, useTimeoutFn} from '@vueuse/core'
 import type {EventRow, MarketItemView, ServerEventView} from '~/api/gateway'
 import TrendText from '@/components/display/TrendText.vue'
 import {money, percentChange, trendOf} from '~/util/format'
@@ -18,8 +18,10 @@ import {offerTime} from '~/util/events'
  *
  * When the entries are wider than the strip, they run sideways in an endless loop: a second copy follows the first,
  * hidden from assistive technology and out of the tab order, and the strip moves by one copy before it starts over.
- * Hovering or focusing an entry holds it. A reader who asks for reduced motion gets the strip still, scrolling by
- * touch instead.
+ * One round takes a multiple of ten seconds, so a label that changes its width does not make the strip jump. Hovering
+ * with a mouse holds it in place. Focusing an entry or touching the strip stops it and turns it back into the still
+ * strip, scrolled by touch, until it has been left alone for a few seconds. A reader who asks for reduced motion gets
+ * the still strip only.
  */
 withDefaults(defineProps<{
   items: readonly MarketItemView[]
@@ -28,6 +30,8 @@ withDefaults(defineProps<{
 }>(), {offers: () => [], serverEvents: () => []})
 
 const PIXELS_PER_SECOND = 40
+const ROUND_STEP_SECONDS = 10
+const RESUME_AFTER_MS = 5_000
 
 const {t, locale} = useI18n()
 const now = useNow({interval: 60_000})
@@ -35,12 +39,45 @@ const now = useNow({interval: 60_000})
 const strip = useTemplateRef<HTMLElement>('strip')
 const firstCopy = shallowRef<HTMLElement>()
 const {width: stripWidth} = useElementSize(strip)
+const {width: entriesWidth} = useElementSize(firstCopy)
 const {width: copyWidth} = useElementSize(firstCopy, undefined, {box: 'border-box'})
 const motion = usePreferredReducedMotion()
+const held = ref(false)
+const resume = useTimeoutFn(() => {
+  held.value = false
+}, RESUME_AFTER_MS, {immediate: false})
 
-const running = computed(() => motion.value !== 'reduce' && copyWidth.value > stripWidth.value)
-const duration = computed(() => `${Math.round(copyWidth.value / PIXELS_PER_SECOND)}s`)
+const running = computed(() => !held.value && motion.value !== 'reduce' && entriesWidth.value > stripWidth.value)
+const duration = computed(() => {
+  const rounds = Math.ceil(copyWidth.value / PIXELS_PER_SECOND / ROUND_STEP_SECONDS)
+  return `${Math.max(1, rounds) * ROUND_STEP_SECONDS}s`
+})
 const copies = computed(() => running.value ? [0, 1] : [0])
+
+watch(running, starts => {
+  if (starts && strip.value) strip.value.scrollLeft = 0
+})
+
+/** Stops the strip while a reader focuses an entry or touches it. */
+function hold(): void {
+  resume.stop()
+  held.value = true
+}
+
+/** Lets the strip run again once the reader has left it alone for a while. */
+function release(): void {
+  resume.start()
+}
+
+/** Holds the strip for a touch or a pen, not for a mouse, which hovering already holds. */
+function holdForTouch(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') hold()
+}
+
+/** Releases the strip after a touch or a pen. */
+function releaseAfterTouch(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') release()
+}
 
 /** Keeps the element of the first copy, whose width decides whether the strip runs and how long one round takes. */
 function keepFirstCopy(element: Element | ComponentPublicInstance | null, copy: number) {
@@ -54,9 +91,14 @@ function keepFirstCopy(element: Element | ComponentPublicInstance | null, copy: 
       :aria-label="t('ticker.label')"
       :class="running ? 'overflow-hidden' : 'overflow-x-auto'"
       class="tabular border-b border-line-soft bg-deep px-4 py-2 text-xs whitespace-nowrap md:px-6"
+      @focusin="hold"
+      @focusout="release"
+      @pointerdown="holdForTouch"
+      @pointerup="releaseAfterTouch"
+      @pointercancel="releaseAfterTouch"
   >
     <div
-        :class="running && 'animate-ticker hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]'"
+        :class="running && 'animate-ticker hover:[animation-play-state:paused]'"
         :style="running ? {animationDuration: duration} : undefined"
         class="flex w-max"
         data-testid="ticker-track"
