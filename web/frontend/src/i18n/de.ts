@@ -1597,6 +1597,7 @@ export default {
         materialCostUnpriced: "Seine Blöcke kosten etwa {cost}; {unpriced} Blocktypen haben noch keinen Preis und fehlen darin",
         areas: {
             title: "Deine Gebiete",
+            loading: "Deine Gebiete werden geladen…",
             titleFor: "{kind}: Gebiet wählen",
             intro: "Gebiete, die du im Spiel gespeichert hast, bis zu {max}: markiere zwei Ecken mit /order job area corner 1 und 2 oder dem Gebietswerkzeug (/order job area tool) oder stell dich auf deinen Plot, und speichere sie mit /order job area save oder /order job area plot. Hier legst du Grab-, Terraform- oder Ernte-Jobs darauf an.",
             none: "Du hast noch keine gespeicherten Gebiete. Speichere eins im Spiel mit /order job area save oder /order job area plot.",

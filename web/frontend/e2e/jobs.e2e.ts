@@ -45,7 +45,7 @@ test.describe('jobs', () => {
     test('post a contract with its description', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('job-post').click()
+        await page.getByTestId('job-new').click()
         await page.getByTestId('job-kind-contract').click()
 
         const form = page.getByTestId('contract-form')
@@ -61,7 +61,7 @@ test.describe('jobs', () => {
     test('save a contract as a draft, change it and post it', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('job-post').click()
+        await page.getByTestId('job-new').click()
         await page.getByTestId('job-kind-contract').click()
 
         const form = page.getByTestId('contract-form')
@@ -86,7 +86,7 @@ test.describe('jobs', () => {
     test('delete a draft and it leaves the list', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('job-post').click()
+        await page.getByTestId('job-new').click()
         await page.getByTestId('job-kind-contract').click()
         const form = page.getByTestId('contract-form')
         await form.getByLabel('Title').fill('Dig a pond')
@@ -103,7 +103,7 @@ test.describe('jobs', () => {
     test('asks for the kind first and leads to the stored areas for work on one', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('job-post').click()
+        await page.getByTestId('job-new').click()
 
         const kinds = page.getByTestId('job-kinds')
         await expect(kinds.getByRole('button')).toHaveCount(6)
@@ -118,14 +118,14 @@ test.describe('jobs', () => {
         await areas.getByTestId('job-areas-form').getByLabel('Kind').selectOption('dig')
         await expect(areas.getByRole('heading', {name: 'Dig: choose an area'})).toBeVisible()
         await areas.getByTestId('job-areas-close').click()
-        await expect(page.getByTestId('job-post')).toBeFocused()
+        await expect(page.getByTestId('job-new')).toBeFocused()
         await expect(page.getByTestId('job-areas').getByTestId('job-areas-form')).toHaveCount(0)
     })
 
     test('post a terraform job on a stored area', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('job-post').click()
+        await page.getByTestId('job-new').click()
         await page.getByTestId('job-kind-terraform').click()
         const areas = page.getByTestId('job-areas')
 
@@ -161,6 +161,11 @@ test.describe('jobs', () => {
         const detail = jobPage(page, info)
         await expect(detail.getByTestId('job-materials')).toContainText('dirt')
         await expect(detail.getByTestId('job-missing')).toContainText('150')
+
+        if (!onPhone(info)) {
+            await page.getByTestId('job-new').click()
+            await expect(page.getByTestId('job-kind-contract')).toBeFocused()
+        }
     })
 
     test('place a schematic on a stored area and post a build job below its cost', async ({page}, info) => {

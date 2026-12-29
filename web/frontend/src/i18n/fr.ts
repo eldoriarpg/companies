@@ -1597,6 +1597,7 @@ export default {
         materialCostUnpriced: "Ses blocs coûtent environ {cost} ; {unpriced} types de blocs n'ont pas encore de prix et n'y sont pas comptés",
         areas: {
             title: "Tes zones",
+            loading: "Chargement de tes zones…",
             titleFor: "{kind} : choisis une zone",
             intro: "Les zones que tu as gardées en jeu, jusqu'à {max} : marque deux coins avec /order job area corner 1 et 2 ou l'outil de zone (/order job area tool), ou place-toi sur ton terrain, puis garde-les avec /order job area save ou /order job area plot. Publie ici un travail de creusage, de terrassement ou de récolte dessus.",
             none: "Tu n'as encore aucune zone gardée. Gardes-en une en jeu avec /order job area save ou /order job area plot.",

@@ -1597,6 +1597,7 @@ export default {
         materialCostUnpriced: "Its blocks cost about {cost}; {unpriced} block types have no price yet and are left out",
         areas: {
             title: "Your areas",
+            loading: "Loading your areas…",
             titleFor: "{kind}: choose an area",
             intro: "Areas you stored in game, up to {max}: mark two corners with /order job area corner 1 and 2 or the area tool (/order job area tool), or stand on your plot, and store them with /order job area save or /order job area plot. Post a dig, terraform or harvest job on one here.",
             none: "You have no stored areas yet. Store one in game with /order job area save or /order job area plot.",

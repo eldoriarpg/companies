@@ -34,8 +34,8 @@ import {money} from '~/util/format'
  * job starts with the kind of work: a contract opens its form, any other kind opens the player's stored areas above
  * the lists with that kind already set, in place of the lower areas panel. Each of these steps moves the focus into
  * what it opened, and closing moves it back to the button that starts posting; a posted job opens instead, and its
- * page takes the focus where it does. A job's page opens beside the lists
- * from tablet width and as a sheet on a phone; the address names it.
+ * page takes the focus where it does. A job's page opens beside the lists from tablet width and as a sheet on a
+ * phone; the address names it.
  */
 const {t, locale} = useI18n()
 const jobs = useJobs()
@@ -93,7 +93,7 @@ function closePosting(): void {
 }
 
 function posted(details: JobDetails): void {
-  postedJob = true
+  postedJob = posting.value !== null
   posting.value = null
   jobs.changed(details)
   selection.open(details.job.id)
@@ -108,7 +108,7 @@ function posted(details: JobDetails): void {
       <KindPicker v-if="choosing" @pick="pick" @close="closePosting"/>
       <ContractForm v-else-if="posting === 'contract'" @posted="posted" @close="closePosting"/>
       <AreasPanel v-else-if="areaKind && list?.canPost" :kind="areaKind" @posted="posted" @close="closePosting"/>
-      <PrimaryButton v-else-if="list?.canPost" class="self-start" data-testid="job-post" @click="choosing = true">{{ t('jobs.post.open') }}</PrimaryButton>
+      <PrimaryButton v-else-if="list?.canPost" class="self-start" data-testid="job-new" @click="choosing = true">{{ t('jobs.post.open') }}</PrimaryButton>
     </div>
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
       <div class="flex min-w-0 flex-col gap-4">
