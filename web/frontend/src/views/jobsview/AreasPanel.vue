@@ -4,6 +4,7 @@
  *     Copyright (C) EldoriaRPG Team and Contributor
  */
 <script lang="ts" setup>
+import type {ComponentPublicInstance} from 'vue'
 import type {AreaJobKind, AreaList, AreaPreview, AreaRow, JobDetails, SchematicFit} from '~/api/gateway'
 import PrimaryButton from '@/components/button/PrimaryButton.vue'
 import SecondaryButton from '@/components/button/SecondaryButton.vue'
@@ -22,15 +23,24 @@ import SectionHeader from '@/components/typography/SectionHeader.vue'
 import AreaMap from './AreaMap.vue'
 import type {MapCorner} from './AreaMap.vue'
 import {money} from '~/util/format'
+import type {AreaChoice} from './jobChoice'
 
 /**
  * The areas the player stored in game with `/order job area`: see one from above, post a dig, terraform, harvest or
  * build job on it, or delete it. A build job's schematic is chosen, turned and placed on the map; it stands on the
  * ground as if the player stood at its origin in game. A job is posted on the server whose world holds the area, where
  * its height and land are checked as in game; the price and the order fee are taken at once.
+ * Opened for one kind of job picked on the Jobs page, it starts with that kind, opens the only stored area by itself
+ * and can be closed again, also while its areas load or when they could not be loaded. Once they are loaded, the
+ * focus moves to its close button unless the reader has put it somewhere since.
  */
+const props = defineProps<{
+  kind?: AreaChoice
+}>()
+
 const emit = defineEmits<{
   posted: [details: JobDetails]
+  close: []
 }>()
 
 const {t, locale} = useI18n()
@@ -61,7 +71,8 @@ const schematics = computed(() => [
 const footprint = computed(() => fit.value ? {...place.value, width: fit.value.width, length: fit.value.length} : null)
 const list = ref<AreaList | null>(null)
 const chosen = ref<AreaRow | null>(null)
-const kind = ref<string>('dig')
+const kind = ref<string>(props.kind ?? 'dig')
+const closeButton = useTemplateRef<ComponentPublicInstance<{$el: HTMLElement}>>('closeButton')
 const title = ref('')
 const price = ref<number | undefined>()
 const hours = ref<number | undefined>(24)
@@ -81,6 +92,11 @@ const ready = computed(() => chosen.value !== null
 
 onMounted(async () => {
   list.value = await loading.run('jobs.areas.list', {})
+  if (!props.kind) return
+  await nextTick()
+  if (document.activeElement === null || document.activeElement === document.body) closeButton.value?.$el.focus()
+  const only = list.value?.areas.length === 1 ? list.value.areas[0] : undefined
+  if (only) await open(only)
 })
 
 /**
@@ -196,11 +212,16 @@ async function remove(area: AreaRow): Promise<void> {
 </script>
 
 <template>
-  <PanelBox v-if="list" :aria-label="t('jobs.areas.title')" data-testid="job-areas">
+  <PanelBox v-if="list || props.kind" :aria-label="t('jobs.areas.title')" data-testid="job-areas">
     <template #head>
-      <SectionHeader>{{ t('jobs.areas.title') }}</SectionHeader>
+      <SectionHeader>{{ props.kind ? t('jobs.areas.titleFor', {kind: t(`jobs.kind.${kind}`)}) : t('jobs.areas.title') }}</SectionHeader>
+      <SecondaryButton v-if="props.kind" ref="closeButton" data-testid="job-areas-close" @click="emit('close')">{{ t('jobs.post.close') }}</SecondaryButton>
     </template>
-    <div class="flex flex-col gap-3 p-3 text-sm">
+    <div v-if="!list" class="flex flex-col gap-3 p-3 text-sm">
+      <MutedText v-if="loading.busy.value" tag="p">{{ t('jobs.areas.loading') }}</MutedText>
+      <ActionNotice :problem="loading.problem.value"/>
+    </div>
+    <div v-else class="flex flex-col gap-3 p-3 text-sm">
       <MutedText tag="p">{{ t('jobs.areas.intro', {max: list.max}) }}</MutedText>
       <PlainList v-if="list.areas.length > 0">
         <li v-for="area in list.areas" :key="area.name" class="flex items-center justify-between gap-3 py-1">

@@ -1599,6 +1599,8 @@ export default {
         materialCostUnpriced: "Its blocks cost about {cost}; {unpriced} block types have no price yet and are left out",
         areas: {
             title: "Your areas",
+            loading: "Loading your areas…",
+            titleFor: "{kind}: choose an area",
             intro: "Areas you stored in game, up to {max}: mark two corners with /order job area corner 1 and 2 or the area tool (/order job area tool), or stand on your plot, and store them with /order job area save or /order job area plot. Post a dig, terraform or harvest job on one here.",
             none: "You have no stored areas yet. Store one in game with /order job area save or /order job area plot.",
             size: "{width}×{height}×{length} in {world} around {center}",
@@ -1745,8 +1747,20 @@ export default {
         extensionAsked: "The company asks for {hours} more hours: {reason}",
         extensionWaiting: "You asked for {hours} more hours; the owner has not answered yet",
         hours: "Hours (at most {left})",
+        post: {
+            open: "Post a job",
+            title: "Post a job",
+            lead: "What kind of work is it?",
+            close: "Close",
+            explain: {
+                contract: "Describe the work in words; you approve it when it is done.",
+                dig: "A company digs out every block of one of your areas.",
+                terraform: "A company levels one of your areas up to a height.",
+                harvest: "A company harvests a field in one of your areas and is paid per item.",
+                build: "A company builds a schematic in one of your areas.",
+            },
+        },
         contract: {
-            open: "Post a contract",
             title: "Post a contract",
             intro: "Describe work in words; a company takes it and you approve it when it is done. Jobs in an area are posted on your stored areas below, or in game.",
             name: "Title",

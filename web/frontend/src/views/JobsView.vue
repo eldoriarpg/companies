@@ -22,21 +22,29 @@ import SectionHeader from '@/components/typography/SectionHeader.vue'
 import ContractForm from './jobsview/ContractForm.vue'
 import JobDetail from './jobsview/JobDetail.vue'
 import AreasPanel from './jobsview/AreasPanel.vue'
+import KindPicker from './jobsview/KindPicker.vue'
+import {onArea, type JobChoice} from './jobsview/jobChoice'
 import SchematicsPanel from './jobsview/SchematicsPanel.vue'
 import {orderIdOf} from '~/composables/useSelection'
 import {money} from '~/util/format'
 
 /**
  * The jobs of the server, as `/company job` and `/order job` list them: the jobs the player's company holds, the open
- * jobs companies may take, and the player's own jobs, with a form to post a contract and the player's uploaded
- * schematics for build jobs. A job's page opens beside the
- * lists from tablet width and as a sheet on a phone; the address names it.
+ * jobs companies may take, and the player's own jobs, and the player's uploaded schematics for build jobs. Posting a
+ * job starts with the kind of work: a contract opens its form, any other kind opens the player's stored areas above
+ * the lists with that kind already set, in place of the lower areas panel. Each of these steps moves the focus into
+ * what it opened, and closing moves it back to the button that starts posting; a posted job opens instead, and its
+ * page takes the focus where it does. A job's page opens beside the lists from tablet width and as a sheet on a
+ * phone; the address names it.
  */
 const {t, locale} = useI18n()
 const jobs = useJobs()
 const selection = useSelection('job', orderIdOf)
 const wide = useMediaQuery('(min-width: 1024px)')
-const posting = ref(false)
+const choosing = ref(false)
+const posting = ref<JobChoice | null>(null)
+const postingArea = useTemplateRef<HTMLElement>('postingArea')
+const areaKind = computed(() => posting.value !== null && onArea(posting.value) ? posting.value : null)
 
 onMounted(() => {
   void jobs.load()
@@ -59,8 +67,34 @@ const sections = computed(() => {
   return shown
 })
 
+let postedJob = false
+
+watch([choosing, posting], async () => {
+  if (postedJob) {
+    postedJob = false
+    return
+  }
+  await nextTick()
+  const area = postingArea.value
+  const target = area?.querySelector<HTMLElement>('[data-autofocus]') ?? area?.querySelector<HTMLElement>('input, select, textarea, button')
+  target?.focus()
+})
+
+/** Opens the form for the kind of job picked. */
+function pick(choice: JobChoice): void {
+  choosing.value = false
+  posting.value = choice
+}
+
+/** Closes the picker and any form opened from it. */
+function closePosting(): void {
+  choosing.value = false
+  posting.value = null
+}
+
 function posted(details: JobDetails): void {
-  posting.value = false
+  postedJob = posting.value !== null
+  posting.value = null
   jobs.changed(details)
   selection.open(details.job.id)
 }
@@ -70,8 +104,12 @@ function posted(details: JobDetails): void {
   <ViewContent :title="t('nav.jobs')">
     <MutedText tag="p">{{ t('jobs.intro') }}</MutedText>
     <Alert v-if="jobs.status.value === 'failed'" variant="problem">{{ t('jobs.failed') }}</Alert>
-    <ContractForm v-if="posting" @posted="posted" @close="posting = false"/>
-    <PrimaryButton v-else-if="list?.canPost" class="self-start" data-testid="contract-open" @click="posting = true">{{ t('jobs.contract.open') }}</PrimaryButton>
+    <div ref="postingArea" class="flex flex-col gap-4">
+      <KindPicker v-if="choosing" @pick="pick" @close="closePosting"/>
+      <ContractForm v-else-if="posting === 'contract'" @posted="posted" @close="closePosting"/>
+      <AreasPanel v-else-if="areaKind && list?.canPost" :kind="areaKind" @posted="posted" @close="closePosting"/>
+      <PrimaryButton v-else-if="list?.canPost" class="self-start" data-testid="job-new" @click="choosing = true">{{ t('jobs.post.open') }}</PrimaryButton>
+    </div>
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)]">
       <div class="flex min-w-0 flex-col gap-4">
         <PanelBox v-for="section in sections" :key="section.key" :aria-label="t(`jobs.list.${section.key}`)" :data-testid="`jobs-${section.key}`">
@@ -95,7 +133,7 @@ function posted(details: JobDetails): void {
             </li>
           </PlainList>
         </PanelBox>
-        <AreasPanel v-if="list?.canPost" @posted="posted"/>
+        <AreasPanel v-if="list?.canPost && !areaKind" @posted="posted"/>
         <SchematicsPanel/>
       </div>
       <JobDetail
