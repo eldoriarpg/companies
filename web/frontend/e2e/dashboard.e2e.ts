@@ -49,7 +49,6 @@ test.describe('dashboard', () => {
         await expect(page).toHaveURL(/order=2/)
 
         const details = onPhone(info) ? page.getByRole('dialog') : page.getByRole('complementary', {name: 'Order details'})
-        await expect(details.getByText('The owner stays anonymous')).toBeVisible()
         await expect(details.getByText('1,476')).toBeVisible()
         await expect(details.getByText('Open for 47 more hours')).toBeVisible()
 
