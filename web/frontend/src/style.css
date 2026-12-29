@@ -48,6 +48,7 @@
 
     --animate-fade-in: fade-in 0.15s ease;
     --animate-fade-out: fade-out 0.15s ease;
+    --animate-ticker: ticker linear infinite;
 
     @keyframes fade-in {
         from {
@@ -58,6 +59,12 @@
     @keyframes fade-out {
         to {
             opacity: 0;
+        }
+    }
+
+    @keyframes ticker {
+        to {
+            transform: translateX(-50%);
         }
     }
 }
