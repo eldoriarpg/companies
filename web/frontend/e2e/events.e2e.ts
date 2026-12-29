@@ -34,6 +34,26 @@ test.describe('event offers', () => {
         await expect(events.getByText('Contest')).toBeVisible()
     })
 
+    test('runs the ticker in a loop, holds it for a touch and stills it for the keyboard', async ({page}, info) => {
+        test.skip(!onPhone(info), 'phones only')
+        await openDashboard(page, 'EVNT01')
+        const ticker = page.getByRole('region', {name: 'Price ticker'})
+        const track = ticker.getByTestId('ticker-track')
+        await expect(track).toHaveClass(/animate-ticker/)
+        const copy = track.locator(':scope > [aria-hidden="true"]')
+        await expect(copy).toHaveCount(1)
+        await expect(copy.locator('a').first()).toHaveAttribute('tabindex', '-1')
+        await expect(copy.locator('a:not([tabindex="-1"])')).toHaveCount(0)
+
+        await ticker.dispatchEvent('pointerdown', {pointerType: 'touch'})
+        await expect(track).toHaveClass(/animate-ticker/)
+        await expect(track).toHaveClass(/(^|\s)\[animation-play-state:paused\]/)
+
+        await ticker.getByTestId('ticker-server-event').first().focus()
+        await expect(track).not.toHaveClass(/animate-ticker/)
+        await expect(copy).toHaveCount(0)
+    })
+
     test('list the running server events with their effect and lead the ticker', async ({page}, info) => {
         await openDashboard(page, 'EVNT01')
         await expect(page.getByTestId('ticker-server-event').filter({hasText: 'Harvest week'})).toBeVisible()
