@@ -20,10 +20,14 @@ import de.eldoria.companies.components.ranking.TimeRange;
 import de.eldoria.companies.components.ranking.TopOrder;
 import de.eldoria.companies.configuration.elements.CompanySettings;
 import de.eldoria.companies.configuration.elements.OrderSettings;
+import de.eldoria.companies.configuration.elements.companylevel.CompanyLevel;
 import de.eldoria.companies.data.repository.AAlertData;
+import de.eldoria.companies.data.repository.ACompanyData;
 import de.eldoria.companies.data.repository.AInboxData;
 import de.eldoria.companies.data.repository.AMembershipData;
 import de.eldoria.companies.data.repository.AStatsData;
+import de.eldoria.companies.data.wrapper.company.CompanyProfile;
+import de.eldoria.companies.data.wrapper.company.SimpleCompany;
 import de.eldoria.companies.data.wrapper.offer.OfferMark;
 import de.eldoria.companies.orders.SystemOwner;
 import de.eldoria.companies.orders.criteria.CriteriaText;
@@ -31,6 +35,7 @@ import de.eldoria.companies.orders.offers.OfferMarks;
 import de.eldoria.companies.perks.PerkService;
 import de.eldoria.companies.services.events.EventPreviews;
 import de.eldoria.companies.web.api.Protocol;
+import de.eldoria.companies.web.api.session.PlayerRef;
 import de.eldoria.companies.web.api.snapshot.AlertView;
 import de.eldoria.companies.web.api.snapshot.AreaSourceView;
 import de.eldoria.companies.web.api.snapshot.AreaView;
@@ -99,6 +104,11 @@ public final class Views {
      * Entries of a ranking page.
      */
     public static final int RANKING_PAGE_SIZE = 10;
+
+    /**
+     * The companies on one page of the registry.
+     */
+    public static final int COMPANY_PAGE_SIZE = 20;
 
     private final Sources sources;
 
@@ -243,8 +253,7 @@ public final class Views {
         var claimed = claimedFullOrders(company.id());
         var stats = memberStats(company.id(), claimed);
         var members = company.members().stream()
-                .sorted(Comparator.comparing((ICompanyMember member) -> !member.isOwner())
-                        .thenComparing(member -> sources.names().apply(member.uuid()), String.CASE_INSENSITIVE_ORDER))
+                .sorted(ownerFirstByName())
                 .map(member -> member(member, stats))
                 .toList();
         return new CompanyView(
@@ -413,9 +422,7 @@ public final class Views {
 
     private LevelView level(ICompanyProfile company) {
         var settings = sources.companySettings().get();
-        var current = settings.level(company.level());
-        var name = current.map(level -> PlainText.ofMiniMessage(level.levelName()))
-                .orElse(String.valueOf(company.level()));
+        var name = levelName(company.level());
         var next = settings.level(company.level() + 1);
         if (next.isEmpty()) return new LevelView(company.level(), name, null);
         var stats = sources.api().companies().stats(company.id()).join();
@@ -765,6 +772,170 @@ public final class Views {
     }
 
     /**
+     * A page of the company registry: every company of the server whose name or tag contains the search, or only those
+     * a player can join or apply to, sorted as asked and then by name.
+     *
+     * @param query what to list
+     * @return the page, clamped to the pages there are
+     */
+    public Payloads.CompanyPage companies(CompanyQuery query) {
+        var counts = sources.companies().memberCounts();
+        var search = query.search().strip().toLowerCase(Locale.ROOT);
+        var shown = sources.companies().getCompanies().stream()
+                .filter(company -> search.isEmpty() || matches(company, search))
+                .filter(company -> !query.recruiting() || recruits(company.joinMode()))
+                .sorted(order(query, counts))
+                .toList();
+        var pages = Payloads.pages(shown.size(), COMPANY_PAGE_SIZE);
+        var page = Math.clamp(query.page(), 1, pages);
+        var entries = shown.stream()
+                .skip((long) (page - 1) * COMPANY_PAGE_SIZE)
+                .limit(COMPANY_PAGE_SIZE)
+                .map(company -> listing(company, counts.getOrDefault(company.id(), 0)))
+                .toList();
+        return new Payloads.CompanyPage(page, pages, entries);
+    }
+
+    /**
+     * The public profile of a company, with whether the reader has an open application to it or an invite from it.
+     *
+     * @param company the company id
+     * @param reader  the player reading it
+     * @return the profile, empty for an unknown company
+     */
+    public Optional<Payloads.CompanyProfile> companyProfile(int company, UUID reader) {
+        return sources.companies()
+                .retrieveCompanyById(company)
+                .asFuture()
+                .join()
+                .flatMap(found -> sources.companies()
+                        .retrieveCompanyProfile(found)
+                        .asFuture()
+                        .join())
+                .map(profile -> profile(profile, reader));
+    }
+
+    private Payloads.CompanyProfile profile(CompanyProfile company, UUID reader) {
+        var now = now();
+        var applied = sources.memberships().retrieveApplicationsOf(reader, now).join().stream()
+                .anyMatch(application -> application.company() == company.id());
+        var invited = sources.memberships().retrieveInvitesOf(reader, now).join().stream()
+                .anyMatch(invite -> invite.company() == company.id());
+        var members = company.members().stream()
+                .sorted(ownerFirstByName())
+                .map(member -> new PlayerRef(member.uuid(), sources.names().apply(member.uuid())))
+                .toList();
+        var listing = listing(company, members.size());
+        var owner = company.owner().uuid();
+        return new Payloads.CompanyProfile(
+                listing.id(),
+                listing.name(),
+                listing.tag(),
+                listing.color(),
+                listing.level(),
+                listing.levelName(),
+                listing.members(),
+                listing.maxMembers(),
+                listing.joinMode(),
+                listing.founded(),
+                company.description().map(PlainText::ofMiniMessage).orElse(null),
+                new PlayerRef(owner, sources.names().apply(owner)),
+                members,
+                rank(DEFAULT_RANKING, DEFAULT_RANGE, company.id())
+                        .map(RankingEntry::place)
+                        .orElse(null),
+                applied,
+                invited);
+    }
+
+    private Payloads.CompanyListing listing(SimpleCompany company, int members) {
+        var level = sources.companySettings().get().level(company.level());
+        return new Payloads.CompanyListing(
+                company.id(),
+                company.name(),
+                company.tag().orElse(null),
+                PlainText.hexColor(company.color().orElse(null)),
+                company.level(),
+                levelName(company.level()),
+                members,
+                level.orElse(CompanyLevel.DEFAULT).settings().maxMembers(),
+                joinMode(company.joinMode()),
+                instant(company.founded()));
+    }
+
+    private String levelName(int level) {
+        return sources.companySettings()
+                .get()
+                .level(level)
+                .map(found -> PlainText.ofMiniMessage(found.levelName()))
+                .orElse(String.valueOf(level));
+    }
+
+    private Comparator<ICompanyMember> ownerFirstByName() {
+        return Comparator.comparing((ICompanyMember member) -> !member.isOwner())
+                .thenComparing(member -> sources.names().apply(member.uuid()), String.CASE_INSENSITIVE_ORDER);
+    }
+
+    private static boolean matches(SimpleCompany company, String search) {
+        return company.name().toLowerCase(Locale.ROOT).contains(search)
+                || company.tag()
+                        .map(tag -> tag.toLowerCase(Locale.ROOT).contains(search))
+                        .orElse(false);
+    }
+
+    private static boolean recruits(de.eldoria.companies.components.company.JoinMode mode) {
+        return mode == de.eldoria.companies.components.company.JoinMode.OPEN
+                || mode == de.eldoria.companies.components.company.JoinMode.APPLICATIONS;
+    }
+
+    private static Comparator<SimpleCompany> order(CompanyQuery query, Map<Integer, Integer> counts) {
+        Comparator<SimpleCompany> sorted =
+                switch (query.sort()) {
+                    case LEVEL -> Comparator.comparingInt(SimpleCompany::level);
+                    case NAME -> Comparator.comparing(SimpleCompany::name, String.CASE_INSENSITIVE_ORDER);
+                    case MEMBERS -> Comparator.comparingInt(company -> counts.getOrDefault(company.id(), 0));
+                    case FOUNDED -> Comparator.comparing(SimpleCompany::founded);
+                };
+        if (!query.asc()) sorted = sorted.reversed();
+        return sorted.thenComparing(SimpleCompany::name, String.CASE_INSENSITIVE_ORDER)
+                .thenComparingInt(SimpleCompany::id);
+    }
+
+    /**
+     * What the company registry is sorted by.
+     */
+    public enum CompanySort {
+        LEVEL,
+        NAME,
+        MEMBERS,
+        FOUNDED;
+
+        /**
+         * The sort of a protocol key.
+         *
+         * @param key the key, e.g. {@code members}
+         * @return the sort, empty for an unknown key
+         */
+        public static Optional<CompanySort> of(String key) {
+            for (var sort : values()) {
+                if (sort.name().equalsIgnoreCase(key)) return Optional.of(sort);
+            }
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * What a page of the company registry lists.
+     *
+     * @param page       the page, from 1
+     * @param search     part of a name or tag, empty for every company
+     * @param sort       what the companies are sorted by
+     * @param asc        ascending, descending when false
+     * @param recruiting only companies that are open or take applications
+     */
+    public record CompanyQuery(int page, String search, CompanySort sort, boolean asc, boolean recruiting) {}
+
+    /**
      * The place of a company in a ranking.
      *
      * @param ranking what the ranking is sorted by
@@ -856,6 +1027,7 @@ public final class Views {
      * Where the views are read from.
      *
      * @param api             the plugin's API
+     * @param companies       the companies, for the registry and public profiles
      * @param stats           the statistics, which count the ranked companies
      * @param memberships     invites and applications
      * @param alerts          the companies' order alerts
@@ -871,6 +1043,7 @@ public final class Views {
      */
     public record Sources(
             CompaniesApi api,
+            ACompanyData companies,
             AStatsData stats,
             AMembershipData memberships,
             AAlertData alerts,

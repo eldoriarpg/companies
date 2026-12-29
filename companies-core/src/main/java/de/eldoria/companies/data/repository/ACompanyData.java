@@ -21,6 +21,7 @@ import org.bukkit.OfflinePlayer;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -165,6 +166,13 @@ public abstract class ACompanyData {
     protected abstract boolean transferOwner(ISimpleCompany company, UUID owner, UUID target);
 
     public abstract List<SimpleCompany> getCompanies();
+
+    /**
+     * How many members each company has, read at once for the company registry.
+     *
+     * @return the member count by company id; a company without members is missing
+     */
+    public abstract Map<Integer, Integer> memberCounts();
 
     protected abstract List<CompanyMember> getCompanyMember(SimpleCompany company);
 

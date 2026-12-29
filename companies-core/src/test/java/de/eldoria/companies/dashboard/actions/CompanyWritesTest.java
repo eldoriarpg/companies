@@ -438,6 +438,116 @@ class CompanyWritesTest {
     }
 
     @Test
+    void joiningNeedsThePermissionAndAnOpenCompany() {
+        var mayJoin = Set.of(Permission.Company.JOIN);
+        var join = "{\"company\":" + company + "}";
+
+        assertEquals(
+                "error.permission.joinCompany",
+                perform(outsider, Actions.JOIN, join).reason());
+        assertEquals(
+                "company.join.error.notOpen",
+                perform(outsider, Actions.JOIN, join, mayJoin).reason());
+        assertEquals(
+                "dashboard.invalid",
+                perform(outsider, Actions.JOIN, "{}", mayJoin).reason());
+
+        perform(owner, Actions.APPLICATIONS_JOIN_MODE, "{\"mode\":\"OPEN\"}");
+        var joined = perform(outsider, Actions.JOIN, join, mayJoin);
+
+        assertTrue(joined.ok(), joined.reason());
+        assertEquals(company, joined.data().path("company").asInt());
+        assertTrue(profile().member(SqLiteTestDatabase.player(outsider)).isPresent());
+        assertEquals(
+                "error.alreadyMember",
+                perform(worker, Actions.JOIN, join, mayJoin).reason());
+    }
+
+    @Test
+    void anApplicationIsSentByIdAndTakenBack() {
+        var mayJoin = Set.of(Permission.Company.JOIN);
+        var now = Times.now();
+        perform(owner, Actions.APPLICATIONS_JOIN_MODE, "{\"mode\":\"APPLICATIONS\"}");
+
+        assertEquals(
+                "company.apply.error.empty",
+                perform(outsider, Actions.JOIN_APPLY, "{\"company\":" + company + "}", mayJoin)
+                        .reason());
+        var applied =
+                perform(outsider, Actions.JOIN_APPLY, "{\"company\":" + company + ",\"message\":\"I dig\"}", mayJoin);
+
+        assertTrue(applied.ok(), applied.reason());
+        var open = world.memberships.retrieveApplicationsTo(company, now).join();
+        assertEquals(1, open.size());
+        assertEquals("I dig", open.getFirst().message());
+
+        var withdrawn = perform(outsider, Actions.JOIN_WITHDRAW, "{\"company\":" + company + "}", mayJoin);
+
+        assertTrue(withdrawn.ok(), withdrawn.reason());
+        assertTrue(world.memberships.retrieveApplicationsTo(company, now).join().isEmpty());
+    }
+
+    @Test
+    void theDashboardPassesTheRefusalsOfJoiningThrough() {
+        var mayJoin = Set.of(Permission.Company.JOIN);
+        perform(owner, Actions.APPLICATIONS_JOIN_MODE, "{\"mode\":\"OPEN\"}");
+
+        assertEquals(
+                "error.unknownCompany",
+                perform(outsider, Actions.JOIN, "{\"company\":9999}", mayJoin).reason());
+        assertEquals(
+                "company.invite.error.noPending",
+                perform(outsider, Actions.JOIN_INVITE_ACCEPT, "{\"company\":" + company + "}", mayJoin)
+                        .reason());
+
+        world.companySettings.level(1).orElseThrow().settings().maxMembers(3);
+
+        assertEquals(
+                "error.companyFull",
+                perform(outsider, Actions.JOIN, "{\"company\":" + company + "}", mayJoin)
+                        .reason());
+    }
+
+    @Test
+    void anInviteIsDeclinedWithoutThePermissionToJoin() {
+        var now = Times.now();
+        world.memberships
+                .submitInvite(company, outsider, manager, now, now.plusDays(1))
+                .join();
+
+        assertEquals(
+                "error.permission.joinCompany",
+                perform(outsider, Actions.JOIN_INVITE_ACCEPT, "{\"company\":" + company + "}")
+                        .reason());
+        var declined = perform(outsider, Actions.JOIN_INVITE_DENY, "{\"company\":" + company + "}");
+
+        assertTrue(declined.ok(), declined.reason());
+        assertTrue(world.memberships.retrieveInvitesBy(company, now).join().isEmpty());
+    }
+
+    @Test
+    void anInviteIsAcceptedOrDeclinedByTheInvitedPlayer() {
+        var mayJoin = Set.of(Permission.Company.JOIN);
+        var now = Times.now();
+        var declining = world.player("Fern");
+        world.memberships
+                .submitInvite(company, outsider, manager, now, now.plusDays(1))
+                .join();
+        world.memberships
+                .submitInvite(company, declining, manager, now, now.plusDays(1))
+                .join();
+
+        var declined = perform(declining, Actions.JOIN_INVITE_DENY, "{\"company\":" + company + "}", mayJoin);
+        var accepted = perform(outsider, Actions.JOIN_INVITE_ACCEPT, "{\"company\":" + company + "}", mayJoin);
+
+        assertTrue(declined.ok(), declined.reason());
+        assertTrue(accepted.ok(), accepted.reason());
+        assertTrue(profile().member(SqLiteTestDatabase.player(outsider)).isPresent());
+        assertTrue(profile().member(SqLiteTestDatabase.player(declining)).isEmpty());
+        assertTrue(world.memberships.retrieveInvitesBy(company, now).join().isEmpty());
+    }
+
+    @Test
     void foundingNeedsThePermissionQuotesThePriceAndFounds() {
         var mayFound = Set.of(Permission.Company.CREATE);
         world.wallets.put(outsider, 100_000.0);

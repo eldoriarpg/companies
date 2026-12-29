@@ -179,6 +179,9 @@ public final class DashboardWrites {
         if (request.name().equals(Actions.COMPANY_CREATE)) {
             return company.create(request, player, session.permissions(), args);
         }
+        if (CompanyWrites.JOIN_ACTIONS.contains(request.name())) {
+            return company.join(request, player, session.permissions(), args);
+        }
         if (CompanyWrites.ACTIONS.contains(request.name())) return company.perform(request, player, args);
         if (OrderCreateWrites.ACTIONS.contains(request.name())) return create.perform(request, session, args);
         if (ItemWrites.ACTIONS.contains(request.name())) return items.perform(request, player, args);

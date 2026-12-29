@@ -377,7 +377,7 @@ export interface CompanyListing {
     /** The company colour as a hex value, when it has one. */
     color?: string
     level: number
-    /** The name of its level, as the server named it. */
+    /** The name of its level from the level configuration. */
     levelName: string
     members: number
     /** How many members its level allows. */
@@ -1675,7 +1675,7 @@ export interface WriteActions {
     'company.create': {args: {name: string, quote?: boolean}, result: {name?: string, company?: number, price: number}}
     'company.disband': {args: {name: string}, result: {company: number}}
     'company.join': {args: CompanyArg, result: CompanyArg}
-    'company.join.apply': {args: CompanyArg & {message?: string}, result: CompanyArg}
+    'company.join.apply': {args: CompanyArg & {message: string}, result: CompanyArg}
     'company.join.withdraw': {args: CompanyArg, result: CompanyArg}
     'company.join.invite.accept': {args: CompanyArg, result: CompanyArg}
     'company.join.invite.deny': {args: CompanyArg, result: CompanyArg}

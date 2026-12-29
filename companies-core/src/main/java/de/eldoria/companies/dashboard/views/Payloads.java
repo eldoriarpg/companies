@@ -7,6 +7,7 @@ package de.eldoria.companies.dashboard.views;
 
 import de.eldoria.companies.web.api.session.PlayerRef;
 import de.eldoria.companies.web.api.snapshot.ItemView;
+import de.eldoria.companies.web.api.snapshot.JoinMode;
 import de.eldoria.companies.web.api.snapshot.OrderLineView;
 import de.eldoria.companies.web.api.snapshot.OrderState;
 import de.eldoria.companies.web.api.snapshot.RankingEntry;
@@ -437,6 +438,81 @@ public final class Payloads {
      * @param items the items of the page
      */
     public record MarketPage(int page, int pages, int total, List<MarketItem> items) {}
+
+    /**
+     * One company of the registry.
+     *
+     * @param id         the company id
+     * @param name       its name
+     * @param tag        its tag, none without one
+     * @param color      its colour as a hex value, none without one
+     * @param level      its level
+     * @param levelName  the name of its level from the level configuration
+     * @param members    how many members it has
+     * @param maxMembers how many members its level allows
+     * @param joinMode   how players get in
+     * @param founded    when it was founded
+     */
+    public record CompanyListing(
+            int id,
+            String name,
+            @Nullable String tag,
+            @Nullable String color,
+            int level,
+            String levelName,
+            int members,
+            int maxMembers,
+            JoinMode joinMode,
+            Instant founded) {}
+
+    /**
+     * A page of the company registry.
+     *
+     * @param page    the page shown, from 1
+     * @param pages   how many pages there are
+     * @param entries the companies of the page
+     */
+    public record CompanyPage(int page, int pages, List<CompanyListing> entries) {}
+
+    /**
+     * The public profile of a company, as {@code /company profile} shows another company in game, with what the reading
+     * player can do about joining it. Nothing a company keeps to itself is in it: no treasury, orders, permissions or
+     * contributions.
+     *
+     * @param id          the company id
+     * @param name        its name
+     * @param tag         its tag, none without one
+     * @param color       its colour as a hex value, none without one
+     * @param level       its level
+     * @param levelName   the name of its level
+     * @param members     how many members it has
+     * @param maxMembers  how many members its level allows
+     * @param joinMode    how players get in
+     * @param founded     when it was founded
+     * @param description its description as plain text, none without one
+     * @param owner       its owner
+     * @param memberList  every member, the owner first, then by name
+     * @param rank        its place in the default ranking, none while it has none
+     * @param applied     whether the reading player has an open application to it
+     * @param invited     whether the reading player has an open invite from it
+     */
+    public record CompanyProfile(
+            int id,
+            String name,
+            @Nullable String tag,
+            @Nullable String color,
+            int level,
+            String levelName,
+            int members,
+            int maxMembers,
+            JoinMode joinMode,
+            Instant founded,
+            @Nullable String description,
+            PlayerRef owner,
+            List<PlayerRef> memberList,
+            @Nullable Integer rank,
+            boolean applied,
+            boolean invited) {}
 
     /**
      * The number of pages of a list.

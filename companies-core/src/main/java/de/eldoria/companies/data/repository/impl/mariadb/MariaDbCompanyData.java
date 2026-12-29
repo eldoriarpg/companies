@@ -28,8 +28,10 @@ import org.intellij.lang.annotations.Language;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -371,6 +373,22 @@ public class MariaDbCompanyData extends ACompanyData {
                 SELECT %s
                 FROM companies""";
         return query(query, COMPANY_COLUMNS).single().map(this::parseCompany).all();
+    }
+
+    @Override
+    public Map<Integer, Integer> memberCounts() {
+        @Language("mariadb")
+        var query = """
+                SELECT id, COUNT(*) AS members
+                FROM company_member
+                GROUP BY id""";
+        var counts = new HashMap<Integer, Integer>();
+        query(query)
+                .single()
+                .map(rs -> Map.entry(rs.getInt("id"), rs.getInt("members")))
+                .all()
+                .forEach(entry -> counts.put(entry.getKey(), entry.getValue()));
+        return counts;
     }
 
     protected CompanyStats parseCompanyStats(Row rs) throws SQLException {
