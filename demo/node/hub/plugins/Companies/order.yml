@@ -1,0 +1,35 @@
+fee:
+  fixed: 0.0
+  max: 0.0
+  min: 0.0
+  percent: 0.0
+market:
+  historyDays: 365
+  minOrders: 3
+matching:
+  allowDamaged: false
+  ignoredComponents:
+  - "minecraft:custom_name"
+  - "minecraft:repair_cost"
+  - "minecraft:lore"
+maxExtensions: 2
+maxItems: 512
+maxMaterials: 5
+maxUnclaimedHours: 168
+purgeWarningHours: 24
+repeating:
+  checkMinutes: 5
+  enabled: true
+  maxCopies: 52
+  maxDays: 365
+  maxSeriesPerPlayer: 3
+savedItems:
+  max: 27
+solo:
+  abortCooldownMinutes: 60
+  deliveryHours: 24
+  enabled: true
+  forCompanyMembers: true
+  maxActive: 1
+  maxOrderSize: 0
+  taxPercent: 0.0
