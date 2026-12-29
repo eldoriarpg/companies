@@ -30,6 +30,7 @@ const dashboard = useDashboard()
 const {show} = useBranding()
 const code = ref('')
 const fromLink = ref(false)
+const router = useRouter()
 const challenge = useTemplateRef<HTMLElement>('challenge')
 const turnstile = useTurnstile(computed(() => login.pending.value?.turnstileSiteKey), challenge, locale)
 const now = useNow({interval: 30_000})
@@ -47,18 +48,27 @@ onMounted(() => {
   if (known) void login.load()
 })
 watch(login.pending, pending => show(pending?.server ?? null))
+watch(code, typed => {
+  if (typed !== linkedCode) fromLink.value = false
+})
 watch([ready, login.status], ([isReady, status]) => {
   if (!fromLink.value || !isReady || status !== 'waiting') return
   fromLink.value = false
   void submit()
 })
 
-/** Takes the code a login link carries in its fragment and removes the fragment from the address and the history. */
+let linkedCode = ''
+
+/**
+ * Takes the code a login link carries in its fragment and removes the fragment from the address, the history and the
+ * router. Typing in the field afterwards ends the sending on its own.
+ */
 function takeLinkedCode(): void {
   const linked = window.location.hash.slice(1).toUpperCase()
   if (!linked) return
-  history.replaceState(history.state, '', window.location.pathname + window.location.search)
+  void router.replace({hash: ''})
   if (!CODE_LETTERS.test(linked)) return
+  linkedCode = linked
   code.value = linked
   fromLink.value = true
 }

@@ -26,10 +26,10 @@ import java.util.stream.Collectors;
 /**
  * How a player logs in to the web dashboard: the short link, clickable and spelled out, and the six-letter code in
  * spaced capitals, so a player on a console can type both on a phone. The clickable link carries the code in its
- * fragment, which the browser never sends to a server, so a click logs in without typing the code. As a dialog it adds a button opening the link;
- * Geyser shows the dialog to Bedrock players as a form, where the spelled out link and code are what counts, since a
- * Bedrock form cannot open a link. The dialog stays open after the link was opened, so the code is still there to
- * type into the browser.
+ * fragment, which the browser never sends to a server, so a click logs in without typing the code. As a dialog it adds
+ * a button opening the link; Geyser shows the dialog to Bedrock players as a form, where the spelled out link and code
+ * are what counts, since a Bedrock form cannot open a link. The dialog stays open after the link was opened, so the
+ * code is still there to type into the browser.
  */
 public final class DashboardLoginMenu implements Menu<DashboardLoginMenu.Login> {
     private static final int BUTTON_WIDTH = 200;
@@ -114,7 +114,7 @@ public final class DashboardLoginMenu implements Menu<DashboardLoginMenu.Login> 
          * @return the link with the code in its fragment, for a click that logs in at once
          */
         public String loginLink() {
-            return link + "#" + code.toUpperCase(Locale.ROOT);
+            return link.replaceFirst("#.*$", "") + "#" + code.toUpperCase(Locale.ROOT);
         }
     }
 }

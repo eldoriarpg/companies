@@ -29,7 +29,7 @@ company's [home](../companies/home.md) and [areas](../companies/areas.md), posti
    menus in chat, the link and the code appear in chat instead, and you click the link there. On Bedrock (through
    Geyser) the window is a form, and the button shows the link to type on your phone.
 3. If you pressed the button or clicked the link, the dashboard opens by itself: the link brings the code along.
-   If you typed the link, enter the six letters of the code.
+   If you typed the link, as on Bedrock, enter the six letters of the code.
 
 When you are logged in, "The dashboard was opened on a browser" appears in chat. If you see that message without having
 logged in, run `/company dashboard logout` right away.

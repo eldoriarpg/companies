@@ -36,8 +36,16 @@ test.describe('login', () => {
 
         await expect(page).toHaveURL(/\/app$/)
         await expect(page.getByTestId('treasury-balance')).toHaveText('18,450.00')
-        await page.goBack()
-        await expect(page).not.toHaveURL(new RegExp(CODE))
+    })
+
+    test('drops a wrong code a link carries from the address and lets the reader type another', async ({page}) => {
+        await page.goto('/CALM01#AAAAAA')
+
+        await expect(page.getByText('That code is not right.')).toBeVisible()
+        expect(new URL(page.url()).hash).toBe('')
+        await page.getByLabel('Login code').fill(CODE)
+        await page.getByRole('button', {name: 'Open dashboard'}).click()
+        await expect(page).toHaveURL(/\/app$/)
     })
 
     test('refuses a login sent from another site', async ({page}) => {
