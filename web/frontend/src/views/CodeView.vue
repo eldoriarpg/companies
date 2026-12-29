@@ -30,6 +30,7 @@ const dashboard = useDashboard()
 const {show} = useBranding()
 const code = ref('')
 const fromLink = ref(false)
+let linkedCode = ''
 const router = useRouter()
 const challenge = useTemplateRef<HTMLElement>('challenge')
 const turnstile = useTurnstile(computed(() => login.pending.value?.turnstileSiteKey), challenge, locale)
@@ -56,8 +57,6 @@ watch([ready, login.status], ([isReady, status]) => {
   fromLink.value = false
   void submit()
 })
-
-let linkedCode = ''
 
 /**
  * Takes the code a login link carries in its fragment and removes the fragment from the address, the history and the
