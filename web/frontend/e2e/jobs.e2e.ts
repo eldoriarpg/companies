@@ -45,7 +45,8 @@ test.describe('jobs', () => {
     test('post a contract with its description', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('contract-open').click()
+        await page.getByTestId('job-new').click()
+        await page.getByTestId('job-kind-contract').click()
 
         const form = page.getByTestId('contract-form')
         await form.getByLabel('Title').fill('Build a well')
@@ -60,7 +61,8 @@ test.describe('jobs', () => {
     test('save a contract as a draft, change it and post it', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('contract-open').click()
+        await page.getByTestId('job-new').click()
+        await page.getByTestId('job-kind-contract').click()
 
         const form = page.getByTestId('contract-form')
         await form.getByLabel('Title').fill('Build a well')
@@ -84,7 +86,8 @@ test.describe('jobs', () => {
     test('delete a draft and it leaves the list', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
-        await page.getByTestId('contract-open').click()
+        await page.getByTestId('job-new').click()
+        await page.getByTestId('job-kind-contract').click()
         const form = page.getByTestId('contract-form')
         await form.getByLabel('Title').fill('Dig a pond')
         await form.getByLabel('What should be done').fill('Round, two deep.')
@@ -97,14 +100,37 @@ test.describe('jobs', () => {
         await expect(page.getByTestId('jobs-mine').getByText('Dig a pond')).toHaveCount(0)
     })
 
+    test('asks for the kind first and leads to the stored areas for work on one', async ({page}, info) => {
+        await openDashboard(page, 'JOBS01')
+        await openFromMenu(page, info, 'Jobs')
+        await page.getByTestId('job-new').click()
+
+        const kinds = page.getByTestId('job-kinds')
+        await expect(kinds.getByRole('button')).toHaveCount(6)
+        await expect(kinds.getByTestId('job-kind-contract')).toBeFocused()
+        await kinds.getByTestId('job-kind-harvest').click()
+
+        const areas = page.getByTestId('job-areas')
+        await expect(areas).toHaveCount(1)
+        await expect(areas.getByRole('heading', {name: 'Harvest: choose an area'})).toBeVisible()
+        await expect(areas.getByTestId('job-areas-close')).toBeFocused()
+        await expect(areas.getByTestId('job-areas-form').getByLabel('Kind')).toHaveValue('harvest')
+        await areas.getByTestId('job-areas-form').getByLabel('Kind').selectOption('dig')
+        await expect(areas.getByRole('heading', {name: 'Dig: choose an area'})).toBeVisible()
+        await areas.getByTestId('job-areas-close').click()
+        await expect(page.getByTestId('job-new')).toBeFocused()
+        await expect(page.getByTestId('job-areas').getByTestId('job-areas-form')).toHaveCount(0)
+    })
+
     test('post a terraform job on a stored area', async ({page}, info) => {
         await openDashboard(page, 'JOBS01')
         await openFromMenu(page, info, 'Jobs')
+        await page.getByTestId('job-new').click()
+        await page.getByTestId('job-kind-terraform').click()
         const areas = page.getByTestId('job-areas')
-        await areas.getByTestId('job-areas-open-field').click()
 
         const form = areas.getByTestId('job-areas-form')
-        await form.getByLabel('Kind').selectOption('terraform')
+        await expect(form.getByLabel('Kind')).toHaveValue('terraform')
         await form.getByLabel('Title').fill('Level the field')
         await form.getByLabel('Price').fill('120')
         await form.getByLabel('Height of the top solid block').fill('68')
@@ -135,6 +161,11 @@ test.describe('jobs', () => {
         const detail = jobPage(page, info)
         await expect(detail.getByTestId('job-materials')).toContainText('dirt')
         await expect(detail.getByTestId('job-missing')).toContainText('150')
+
+        if (!onPhone(info)) {
+            await page.getByTestId('job-new').click()
+            await expect(page.getByTestId('job-kind-contract')).toBeFocused()
+        }
     })
 
     test('place a schematic on a stored area and post a build job below its cost', async ({page}, info) => {
