@@ -31,6 +31,23 @@ test.describe('login', () => {
         await expect(page).toHaveTitle('Portfolio - Mossvale SMP')
     })
 
+    test('logs in at once with the code a clicked link carries, and drops it from the address', async ({page}) => {
+        await page.goto(`/CALM01#${CODE}`)
+
+        await expect(page).toHaveURL(/\/app$/)
+        await expect(page.getByTestId('treasury-balance')).toHaveText('18,450.00')
+    })
+
+    test('drops a wrong code a link carries from the address and lets the reader type another', async ({page}) => {
+        await page.goto('/CALM01#AAAAAA')
+
+        await expect(page.getByText('That code is not right.')).toBeVisible()
+        expect(new URL(page.url()).hash).toBe('')
+        await page.getByLabel('Login code').fill(CODE)
+        await page.getByRole('button', {name: 'Open dashboard'}).click()
+        await expect(page).toHaveURL(/\/app$/)
+    })
+
     test('refuses a login sent from another site', async ({page}) => {
         const answer = await page.request.post('/api/v1/s/CALM01/login', {data: {code: CODE}, headers: {origin: 'https://evil.example'}})
         expect(answer.status()).toBe(403)

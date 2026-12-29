@@ -29,8 +29,9 @@ Companies API, without charging anyone, and the market history from 3 to 30 days
 dashboard, written over its own connection to the database (the last days come from the orders delivered since). A
 seed that stopped halfway is completed on the next start; an order of the seed that was removed is placed again then.
 The server orders come from `system-orders.yml`; `company.yml` makes new companies open, so visitors join them with
-`/company join`. The demo players of the seed never join; each name gets the id an offline-mode server would give it,
-and `usercache.json` of both nodes names them.
+`/company join`, and `order.yml` lets visitors take any order alone, also inside a company. The demo players of the
+seed never join; each name gets the id an offline-mode server would give it, and `usercache.json` of both nodes names
+them.
 
 ## Spawn and guide
 

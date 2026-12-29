@@ -1318,7 +1318,6 @@ export default {
         columnVersus: 'Vs moy.',
         columnPayout: 'Paiement',
         details: 'Détails de la commande',
-        anonymous: 'Le donneur d’ordre reste anonyme',
         byServer: 'Passée par le serveur',
         serverBadge: 'Serveur',
         eventBadge: 'Événement',

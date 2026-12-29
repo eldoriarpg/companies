@@ -1318,7 +1318,6 @@ export default {
         columnVersus: 'Vs avg',
         columnPayout: 'Payout',
         details: 'Order details',
-        anonymous: 'The owner stays anonymous',
         byServer: 'Placed by the server',
         serverBadge: 'Server',
         eventBadge: 'Event',
