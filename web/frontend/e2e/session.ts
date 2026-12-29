@@ -52,7 +52,7 @@ export function onPhone(info: TestInfo): boolean {
  */
 export async function openSection(page: Page, info: TestInfo, name: string): Promise<void> {
     const navigation = page.getByRole('navigation', {name: 'Sections'})
-    if (onPhone(info) && name === 'Rankings') {
+    if (onPhone(info) && (name === 'Rankings' || name === 'Companies')) {
         await page.getByRole('button', {name: 'Menu'}).click()
         await page.getByRole('dialog').getByRole('link', {name}).click()
     } else {

@@ -73,7 +73,15 @@ export const SESSIONS = {
 export const FEATURES = [
     'orders.browse', 'orders.accept', 'orders.own', 'company.members', 'company.applications', 'company.profile',
     'company.treasury', 'inbox', 'rankings', 'market', 'orders.create', 'orders.deliver', 'company.create',
-    'company.disband', 'company.perks',
+    'company.disband', 'company.perks', 'companies', 'company.join',
+]
+
+/** The companies of the mock server's registry: the session's own, an open one, an invite-only one and a full one. */
+export const REGISTRY = [
+    {id: 7, name: 'Stonebridge Builders', tag: 'STB', color: '#C8A24A', level: 4, levelName: 'Guild', members: 12, maxMembers: 20, joinMode: 'APPLICATIONS', founded: '2026-09-01T10:00:00Z'},
+    {id: 11, name: 'Greenfield Farms', tag: 'GRN', level: 2, levelName: 'Workshop', members: 3, maxMembers: 8, joinMode: 'OPEN', founded: '2026-09-20T10:00:00Z'},
+    {id: 3, name: 'Copperworks', level: 1, levelName: 'Stall', members: 2, maxMembers: 5, joinMode: 'INVITE_ONLY', founded: '2026-10-02T10:00:00Z'},
+    {id: 13, name: 'Ashlight', level: 1, levelName: 'Stall', members: 4, maxMembers: 4, joinMode: 'OPEN', founded: '2026-10-10T10:00:00Z'},
 ]
 
 const MEMBERS = [
