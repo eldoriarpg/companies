@@ -36,7 +36,7 @@ Every company has a join mode. It decides how new players get in. The profile of
 
 | Join mode | How players join |
 |---|---|
-| Open | Anyone can join with `/company join <company>`. |
+| Open | Anyone can join with `/company join <company>` or **Join** on the company's profile on the dashboard. |
 | Applications | Players apply with a short message. The company accepts or denies it. |
 | Invite only | Only invited players can join. This is the default for new companies. |
 
@@ -61,7 +61,9 @@ dashboard's company page, or `/company invite revoke <player>`, takes an invite 
 
 ### Answer an invite
 
-Answering happens in game. `/company invites` shows the invites you received, with buttons to accept or deny them.
+`/company invites` shows the invites you received, with buttons to accept or deny them. On the
+[dashboard](../players/dashboard.md#companies), the company page and the inviting company's profile list them with
+**Accept the invite** and **Decline**.
 
 - `/company invites accept <company>` joins the company.
 - `/company invites deny <company>` declines the invite.
@@ -73,14 +75,16 @@ both get a message.
 
 ### Apply to a company
 
-If a company takes applications, apply in game with a short message:
+If a company takes applications, apply with a short message: on the company's profile on the
+[dashboard](../players/dashboard.md#companies), or in game:
 
 `/company apply <company> <message>`
 
 Write a company name with spaces in quotes, for example `/company apply "Stone Works" I mine a lot of stone`. The
 message can have up to 120 characters. You can have up to 3 open applications at the same time, across all companies.
 
-`/company invites` also shows your open applications. `/company apply withdraw <company>` takes one back.
+`/company invites` also shows your open applications. `/company apply withdraw <company>`, or **Withdraw the
+application** on the company's profile on the dashboard, takes one back.
 
 ### Answer applications
 

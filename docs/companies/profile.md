@@ -11,8 +11,9 @@ description, a short tag and a colour, so players recognise your company at a gl
 ## View a profile
 
 The [dashboard](../players/dashboard.md)'s company page shows your own company's profile with its level, rank,
-orders and members. In game, `/company` shows your own profile, and `/company profile name <name>`, `id <id>` or
-`player <player>` shows the profile of another company.
+orders and members. Its **Companies** page lists every company, and each one's profile shows what the profile in game
+shows, see [Companies](../players/dashboard.md#companies). In game, `/company` shows your own profile, and
+`/company profile name <name>`, `id <id>` or `player <player>` shows the profile of another company.
 
 Every profile shows the tag and name in the company colour, the description, the join mode, the level, the founding
 date, the owner and the members.
