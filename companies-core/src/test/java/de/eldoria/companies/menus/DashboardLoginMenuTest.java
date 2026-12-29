@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The dashboard login spells out the link and the code, so a player who cannot click types them on another device.
+ * The dashboard login spells out the link and the code, so a player who cannot click types them on another device, and
+ * the clickable link carries the code, so a click logs in at once.
  */
 class DashboardLoginMenuTest {
     private ServerMock server;
@@ -46,6 +47,13 @@ class DashboardLoginMenuTest {
 
         assertEquals("companies.eldoria.de/l/Ab3x", login.address());
         assertEquals("K P M W Q R", DashboardLoginMenu.spaced(login.code()));
+    }
+
+    @Test
+    void theClickableLinkCarriesTheCodeInItsFragment() {
+        var login = new DashboardLoginMenu.Login("https://companies.eldoria.de/l/Ab3x", "kpmwqr");
+
+        assertEquals("https://companies.eldoria.de/l/Ab3x#KPMWQR", login.loginLink());
     }
 
     @Test

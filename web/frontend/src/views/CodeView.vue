@@ -16,7 +16,9 @@ import ServerHeading from './codeview/ServerHeading.vue'
 
 /**
  * The code of a waiting session: which server it is for, the six letters from the chat, the attempts left and, where
- * the gateway asks for it, Cloudflare's challenge. The right code opens the dashboard.
+ * the gateway asks for it, Cloudflare's challenge. The right code opens the dashboard. A link clicked in game carries
+ * the code in its fragment: the code is taken from there, removed from the address, and sent as soon as the session
+ * waits and any challenge is solved.
  */
 const props = defineProps<{
   shortId: string
@@ -27,6 +29,7 @@ const login = useLogin(props.shortId)
 const dashboard = useDashboard()
 const {show} = useBranding()
 const code = ref('')
+const fromLink = ref(false)
 const challenge = useTemplateRef<HTMLElement>('challenge')
 const turnstile = useTurnstile(computed(() => login.pending.value?.turnstileSiteKey), challenge, locale)
 const now = useNow({interval: 30_000})
@@ -40,9 +43,25 @@ const minutesLeft = computed(() => {
 const title = computed(() => (login.pending.value ? t('login.waitingFor', {server: login.pending.value.server.name}) : t('login.title')))
 
 onMounted(() => {
+  takeLinkedCode()
   if (known) void login.load()
 })
 watch(login.pending, pending => show(pending?.server ?? null))
+watch([ready, login.status], ([isReady, status]) => {
+  if (!fromLink.value || !isReady || status !== 'waiting') return
+  fromLink.value = false
+  void submit()
+})
+
+/** Takes the code a login link carries in its fragment and removes the fragment from the address and the history. */
+function takeLinkedCode(): void {
+  const linked = window.location.hash.slice(1).toUpperCase()
+  if (!linked) return
+  history.replaceState(history.state, '', window.location.pathname + window.location.search)
+  if (!CODE_LETTERS.test(linked)) return
+  code.value = linked
+  fromLink.value = true
+}
 
 /** Sends the code, and opens the dashboard when it is taken. */
 async function submit(): Promise<void> {
