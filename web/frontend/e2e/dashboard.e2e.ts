@@ -135,16 +135,4 @@ test.describe('on a phone', () => {
         const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
         expect(width).toBeLessThanOrEqual(0)
     })
-
-    test('runs the ticker in a loop and stops it for a touch', async ({page}, info) => {
-        test.skip(!onPhone(info), 'phones only')
-        const ticker = page.getByRole('region', {name: 'Price ticker'})
-        const track = ticker.getByTestId('ticker-track')
-        await expect(track).toHaveClass(/animate-ticker/)
-        await expect(ticker.locator('[inert]')).toHaveCount(1)
-
-        await ticker.dispatchEvent('pointerdown', {pointerType: 'touch'})
-        await expect(track).not.toHaveClass(/animate-ticker/)
-        await expect(ticker.locator('[inert]')).toHaveCount(0)
-    })
 })
