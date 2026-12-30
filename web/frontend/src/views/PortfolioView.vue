@@ -42,7 +42,10 @@ onMounted(() => {
     <Alert v-if="snapshot && !company" variant="notice">
       <span>{{ t(supports(Feature['company.create']) ? 'portfolio.noCompanyFound' : 'portfolio.noCompany') }}</span>
       <ButtonLink v-if="supports(Feature['company.create'])" :to="{name: 'company'}" class="self-start">{{ t('company.foundTitle') }}</ButtonLink>
-      <span v-for="invite in snapshot.player.invites" :key="invite.company">{{ t('portfolio.invited', {company: invite.name}) }}</span>
+      <template v-for="invite in snapshot.player.invites" :key="invite.company">
+        <NuxtLink v-if="supports(Feature.companies)" :to="{name: 'company-profile', params: {id: String(invite.company)}}" class="text-accent">{{ t('portfolio.invited', {company: invite.name}) }}</NuxtLink>
+        <span v-else>{{ t('portfolio.invited', {company: invite.name}) }}</span>
+      </template>
     </Alert>
     <div v-if="snapshot" class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <TreasuryPanel v-if="company" :company="company.name"/>

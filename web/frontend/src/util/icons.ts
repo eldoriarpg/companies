@@ -13,6 +13,7 @@ export const ICONS = {
     orders: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
     market: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
     company: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6',
+    companies: 'M2 21V10l5-3 5 3v11M12 21v-8l5-3 5 3v8M5 21v-4h4v4M15 21v-3h4v3M1 21h22',
     inbox: 'M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z',
     events: 'M5 21V4h11l-2 4 2 4H5',
     jobs: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16',

@@ -13,7 +13,7 @@ inviting players still happens in game. Admins get an [Admin section](#admin-too
 :::
 
 Players open a dashboard in their browser, on a phone or a PC, and see their orders, their company and its orders,
-their inbox and the rankings. It updates live while things happen on the server.
+their inbox, the rankings and every company of the server. It updates live while things happen on the server.
 
 You host nothing for it. Each server opens one outgoing connection to a gateway run by Eldoria
 (`companies.eldoria.de`). The gateway serves the web page and relays between browsers and your server. Your server
@@ -102,6 +102,8 @@ dashboard:
     company.perks: true
     company.create: true
     company.disband: true
+    company.join: true
+    companies: true
     inbox: true
     rankings: true
     market: true
@@ -118,7 +120,7 @@ dashboard:
 | `gateway` | The gateway to connect to. Change it only for a [self-hosted gateway](#self-hosted-gateway). |
 | `sessionIdleMinutes` | A login ends after this many minutes without use. |
 | `sessionMaxHours` | A login ends after this many hours in any case. |
-| `features` | Switch a part of the dashboard off with `false`. A part missing from the list is on. The dashboard shows `orders.browse`, `orders.accept`, `orders.create`, `orders.own`, `orders.deliver` (delivering, receiving and collecting, only while the player is online on the server), `company.members` (including handing the company over), `company.applications`, `company.profile`, `company.treasury`, `company.perks` (seeing and buying [perks](../companies/perks.md)), `company.create`, `company.disband`, `inbox`, `rankings`, `market`, `events` (the Events page and the event badge, filter and sorting of the order book), `jobs` (the Jobs page) and, for admins, `admin.orders`, `admin.players`, `admin.companies`, `admin.levels`, `admin.boards`, `admin.nodes`, `admin.config`, `admin.settings`, `admin.setup`, `admin.systemorders`, `admin.offers`, `admin.events` and `admin.jobs`. `orders.receive` is listed for older dashboards and has no effect; receiving belongs to `orders.deliver`. |
+| `features` | Switch a part of the dashboard off with `false`. A part missing from the list is on. The dashboard shows `orders.browse`, `orders.accept`, `orders.create`, `orders.own`, `orders.deliver` (delivering, receiving and collecting, only while the player is online on the server), `company.members` (including handing the company over), `company.applications`, `company.profile`, `company.treasury`, `company.perks` (seeing and buying [perks](../companies/perks.md)), `company.create`, `company.disband`, `company.join` (joining, applying and answering invites on the dashboard), `companies` (the company registry and the companies' profiles), `inbox`, `rankings`, `market`, `events` (the Events page and the event badge, filter and sorting of the order book), `jobs` (the Jobs page) and, for admins, `admin.orders`, `admin.players`, `admin.companies`, `admin.levels`, `admin.boards`, `admin.nodes`, `admin.config`, `admin.settings`, `admin.setup`, `admin.systemorders`, `admin.offers`, `admin.events` and `admin.jobs`. `orders.receive` is listed for older dashboards and has no effect; receiving belongs to `orders.deliver`. |
 | `branding.name` | The name of your server on the dashboard. Empty uses your MOTD without colours. |
 | `branding.icon` | A PNG of at most 256×256 pixels and 48 KB, in the plugin folder or the server folder. The default is each server's own `server-icon.png`. On a network you can instead upload one icon in the Settings tab, which every server then shows. |
 

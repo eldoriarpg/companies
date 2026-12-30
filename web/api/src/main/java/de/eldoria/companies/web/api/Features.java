@@ -86,6 +86,16 @@ public final class Features {
     public static final String INBOX = "inbox";
 
     /**
+     * Join an open company, apply to one and withdraw the application, and answer invites.
+     */
+    public static final String COMPANY_JOIN = "company.join";
+
+    /**
+     * The registry of the server's companies and the public profile of each.
+     */
+    public static final String COMPANIES = "companies";
+
+    /**
      * Ranking pages, the own rank and its history.
      */
     public static final String RANKINGS = "rankings";
@@ -212,6 +222,8 @@ public final class Features {
             COMPANY_PERKS,
             COMPANY_CREATE,
             COMPANY_DISBAND,
+            COMPANY_JOIN,
+            COMPANIES,
             INBOX,
             RANKINGS,
             MARKET,

@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
 import {WebSocketServer} from 'ws'
 import {
-    applications, BOOK, CATALOGUE, CODE, DISCONTINUED, FEATURES, history, INBOX, KNOWN_ITEMS, MARKET, member, NODE, OTHER_NODE, positions, SESSIONS,
+    applications, BOOK, CATALOGUE, REGISTRY, CODE, DISCONTINUED, FEATURES, history, INBOX, KNOWN_ITEMS, MARKET, member, NODE, OTHER_NODE, positions, SESSIONS,
     snapshot, TREASURY_LOG,
 } from './data.mjs'
 
@@ -122,7 +122,8 @@ function route(method, path, body, session) {
         case 'GET /api/v1/me/snapshot':
             if (story.snapshot) return error(story.snapshot, 'SERVER_OFFLINE', {message: 'The server is not connected right now'})
             if (state.discontinued) return error(410, 'DISCONTINUED', {message: DISCONTINUED.message, version: DISCONTINUED})
-            return {status: 200, body: story.company === false ? companyless(session.id) : snapshot(session.id, state.delivered)}
+            if (story.company === false && state.joined) return {status: 200, body: joinedSnapshot(session.id, state.joined)}
+            return {status: 200, body: story.company === false ? companyless(session.id, state) : snapshot(session.id, state.delivered)}
         case 'POST /api/v1/me/actions':
             if (story.offline) return error(504, 'SERVER_OFFLINE', {message: 'The server did not answer in time'})
             return {status: 200, body: action(body.name, body.args ?? {}, state, story)}
@@ -389,10 +390,29 @@ function login(method, shortId, submit, body) {
  * @param session the session id
  * @returns the snapshot
  */
-function companyless(session) {
+function companyless(session, state = {}) {
     const body = snapshot(session)
     delete body.company
-    return {...body, player: {...body.player, company: null, permissions: []}}
+    const invites = state.inviteAnswered ? [] : [{company: 3, name: 'Copperworks'}]
+    return {...body, player: {...body.player, company: null, permissions: [], invites}}
+}
+
+/**
+ * The snapshot of a player without a company once they joined one of the registry on the dashboard: the mock
+ * company's snapshot under the joined company's id and name.
+ *
+ * @param session the session id
+ * @param joined  the id of the company joined
+ * @returns the snapshot
+ */
+function joinedSnapshot(session, joined) {
+    const body = snapshot(session)
+    const company = REGISTRY.find(entry => entry.id === joined)
+    return {
+        ...body,
+        company: {...body.company, id: joined, name: company?.name ?? body.company.name},
+        player: {...body.player, company: joined, permissions: [], invites: []},
+    }
 }
 
 /** The order the mock's admin looks at. */
@@ -1317,6 +1337,54 @@ function action(name, args, state, story = {}) {
                 muted: [...state.muted],
                 mutable: ['MEMBERS', 'ORDERS', 'PAYMENTS', 'LEVEL', 'ALERTS'],
             })
+        case 'companies.list': {
+            const search = String(args.search ?? '').toLowerCase()
+            const key = args.sort ?? 'level'
+            const value = company => (key === 'name' ? company.name.toLowerCase() : key === 'members' ? company.members : key === 'founded' ? company.founded : company.level)
+            const entries = REGISTRY
+                .filter(company => !search || company.name.toLowerCase().includes(search) || (company.tag ?? '').toLowerCase().includes(search))
+                .filter(company => !args.recruiting || company.joinMode !== 'INVITE_ONLY')
+                .toSorted((a, b) => {
+                    const order = value(a) < value(b) ? -1 : value(a) > value(b) ? 1 : 0
+                    return (args.sort && args.asc ? order : -order) || a.name.localeCompare(b.name)
+                })
+            return page({entries})
+        }
+        case 'companies.profile': {
+            const company = REGISTRY.find(entry => entry.id === args.company)
+            if (!company) return refused('There is no company with this id.')
+            state.applied ??= new Set()
+            return done({
+                ...company,
+                description: company.id === 11 ? 'Wheat, carrots and a lot of bread.' : undefined,
+                owner: {uuid: '00000000-0000-0000-0000-0000000000b1', name: 'Hale'},
+                memberList: [{uuid: '00000000-0000-0000-0000-0000000000b1', name: 'Hale'}, {uuid: '00000000-0000-0000-0000-0000000000b2', name: 'Juniper'}],
+                rank: company.id === 7 ? 1 : undefined,
+                applied: state.applied.has(company.id),
+                invited: company.id === 3 && !state.inviteAnswered,
+            })
+        }
+        case 'company.join':
+            if (REGISTRY.find(entry => entry.id === args.company)?.joinMode !== 'OPEN') return refused('This company is not open.')
+            state.joined = args.company
+            state.push?.({type: 'resync'})
+            return done({company: args.company})
+        case 'company.join.apply':
+            if (!String(args.message ?? '').trim()) return refused('Write a message to apply.')
+            state.applied ??= new Set()
+            state.applied.add(args.company)
+            return done({company: args.company})
+        case 'company.join.withdraw':
+            state.applied?.delete(args.company)
+            return done({company: args.company})
+        case 'company.join.invite.accept':
+            state.inviteAnswered = true
+            state.joined = args.company
+            state.push?.({type: 'resync'})
+            return done({company: args.company})
+        case 'company.join.invite.deny':
+            state.inviteAnswered = true
+            return done({company: args.company})
         case 'rankings.page':
             return page({...snapshot('').rankings, ranking: args.ranking, range: args.range})
         case 'company.treasury.log':
@@ -1355,6 +1423,7 @@ function delivery(session) {
  */
 function play(client, session) {
     const send = message => client.readyState === client.OPEN && client.send(JSON.stringify(message))
+    session.state.push = send
     send({type: 'server', server: serverInfo(session)})
     const later = (millis, step) => setTimeout(step, millis)
     const timers = []

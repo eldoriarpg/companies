@@ -346,6 +346,70 @@ export interface ApplicationsPage {
     invites?: SentInvite[]
 }
 
+/** The arguments and answer of an action about one company of the registry, by its id. */
+export interface CompanyArg {
+    company: number
+}
+
+/** What the company registry is sorted by. */
+export type CompanySort = 'level' | 'name' | 'members' | 'founded'
+
+/**
+ * `companies.list`: the arguments. Every sort takes the direction and falls back to the name; without a sort the
+ * registry is sorted by level, highest first.
+ */
+export interface CompanyListArgs {
+    page: number
+    /** Part of a name or tag; empty for every company. */
+    search?: string
+    sort?: CompanySort
+    /** Ascending; descending when false or missing. */
+    asc?: boolean
+    /** Only companies a player can join or apply to, open or taking applications. */
+    recruiting?: boolean
+}
+
+/** One company of the registry. */
+export interface CompanyListing {
+    id: number
+    name: string
+    tag?: string
+    /** The company colour as a hex value, when it has one. */
+    color?: string
+    level: number
+    /** The name of its level from the level configuration. */
+    levelName: string
+    members: number
+    /** How many members its level allows. */
+    maxMembers: number
+    joinMode: JoinMode
+    founded: string
+}
+
+/** A page of the company registry. */
+export interface CompanyListPage {
+    page: number
+    pages: number
+    entries: CompanyListing[]
+}
+
+/**
+ * The public profile of a company, as `/company profile` shows another company in game, with what the reading player
+ * can do about joining it.
+ */
+export interface CompanyProfileView extends CompanyListing {
+    description?: string
+    owner: PlayerRef
+    /** Every member by name, the owner included. */
+    memberList: PlayerRef[]
+    /** The place in the default ranking; missing while the company has none. */
+    rank?: number
+    /** Whether the player has an open application to it. */
+    applied: boolean
+    /** Whether the player has an open invite from it. */
+    invited: boolean
+}
+
 /** An orderable material and what survival can give it. */
 export interface CatalogueMaterial {
     item: ItemView
@@ -1454,6 +1518,8 @@ export interface ReadActions {
     'market.item': {args: {material: string, days: number}, result: MarketDetailView}
     'company.treasury.log': {args: {page: number}, result: TreasuryLogPage}
     'company.applications.list': {args: Record<string, never>, result: ApplicationsPage}
+    'companies.list': {args: CompanyListArgs, result: CompanyListPage}
+    'companies.profile': {args: CompanyArg, result: CompanyProfileView}
     'orders.create.catalogue': {args: Record<string, never>, result: OrderCatalogue}
     'orders.create.items': {args: Record<string, never>, result: KnownItems}
     'orders.create.quote': {args: OrderCreateArgs, result: OrderQuote}
@@ -1608,6 +1674,11 @@ export interface WriteActions {
     'company.members.transfer': {args: PlayerArg, result: PlayerArg}
     'company.create': {args: {name: string, quote?: boolean}, result: {name?: string, company?: number, price: number}}
     'company.disband': {args: {name: string}, result: {company: number}}
+    'company.join': {args: CompanyArg, result: CompanyArg}
+    'company.join.apply': {args: CompanyArg & {message: string}, result: CompanyArg}
+    'company.join.withdraw': {args: CompanyArg, result: CompanyArg}
+    'company.join.invite.accept': {args: CompanyArg, result: CompanyArg}
+    'company.join.invite.deny': {args: CompanyArg, result: CompanyArg}
     'company.members.permissions': {
         args: PlayerArg & {permissions: Partial<Record<MemberPermission, boolean>>}
         result: PlayerArg & {permissions: MemberPermission[]}

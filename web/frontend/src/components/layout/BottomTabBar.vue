@@ -36,7 +36,7 @@ const tabs = computed(() => props.sections.filter(section => section.tab))
             class="relative flex h-13 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold no-underline"
         >
           <AppIcon :name="section.icon" :size="22"/>
-          <span>{{ t(`nav.${section.id}`) }}</span>
+          <span class="text-center leading-none">{{ t(`nav.${section.id}`) }}</span>
           <CountBadge v-if="badges[section.id]" :count="badges[section.id] ?? 0" class="absolute top-0.5 left-1/2 ml-2"/>
         </NuxtLink>
       </li>

@@ -8,7 +8,7 @@ import {Feature} from '~/api/generated/protocol'
 
 /** A section of the dashboard. */
 export interface Section {
-    id: 'portfolio' | 'orders' | 'market' | 'company' | 'inbox' | 'events' | 'jobs' | 'rankings' | 'admin'
+    id: 'portfolio' | 'orders' | 'market' | 'company' | 'companies' | 'inbox' | 'events' | 'jobs' | 'rankings' | 'admin'
     path: string
     icon: IconName
     /** The feature the server has to list for the section to show; none for the sections the snapshot carries. */
@@ -25,6 +25,7 @@ export const SECTIONS: readonly Section[] = [
     {id: 'orders', path: '/app/orders', icon: 'orders', feature: Feature['orders.browse'], tab: true},
     {id: 'market', path: '/app/market', icon: 'market', feature: Feature.market, tab: true},
     {id: 'company', path: '/app/company', icon: 'company', tab: true},
+    {id: 'companies', path: '/app/companies', icon: 'companies', feature: Feature.companies, tab: false},
     {id: 'inbox', path: '/app/inbox', icon: 'inbox', feature: Feature.inbox, tab: true},
     {id: 'events', path: '/app/events', icon: 'events', feature: Feature.events, tab: false},
     {id: 'jobs', path: '/app/jobs', icon: 'jobs', feature: Feature.jobs, tab: false},

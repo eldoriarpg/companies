@@ -74,5 +74,12 @@ test.describe('session trouble', () => {
         await page.goto('/app/market')
         await expect(page.getByText('This server does not offer this part of the dashboard.')).toBeVisible()
         await expect(page.getByTestId('market')).toHaveCount(0)
+
+        await expect(page.getByRole('link', {name: 'Companies'})).toHaveCount(0)
+        await page.goto('/app/rankings')
+        await expect(page.getByTestId('rankings').getByRole('link')).toHaveCount(0)
+        await page.goto('/app/companies/3')
+        await expect(page.getByText('This server does not offer this part of the dashboard.')).toBeVisible()
+        await expect(page.getByTestId('company-profile')).toHaveCount(0)
     })
 })

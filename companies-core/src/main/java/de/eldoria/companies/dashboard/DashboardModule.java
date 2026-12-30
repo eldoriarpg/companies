@@ -183,6 +183,7 @@ public final class DashboardModule {
         var status = new GatewayStatus(logger);
         var views = new Views(new Views.Sources(
                 data.api(),
+                data.admin().companyData(),
                 data.stats(),
                 data.memberships(),
                 data.alerts(),

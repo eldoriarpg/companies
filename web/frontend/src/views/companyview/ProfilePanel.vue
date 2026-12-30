@@ -6,6 +6,7 @@
 <script lang="ts" setup>
 import {useNow} from '@vueuse/core'
 import {Feature, MemberPermission, type CompanyView, type RankingPage} from '~/api/generated/protocol'
+import CompanyTag from '@/components/badge/CompanyTag.vue'
 import ButtonRow from '@/components/button/ButtonRow.vue'
 import SecondaryButton from '@/components/button/SecondaryButton.vue'
 import PanelBox from '@/components/container/PanelBox.vue'
@@ -58,7 +59,7 @@ function finish(text: string): void {
   <div class="flex flex-col gap-4">
     <PanelBox padded>
       <div class="flex items-center gap-2">
-        <span v-if="company.tag" class="tabular bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-contrast">{{ company.tag }}</span>
+        <CompanyTag v-if="company.tag">{{ company.tag }}</CompanyTag>
         <SectionHeader>{{ company.name }}</SectionHeader>
       </div>
       <MutedText v-if="company.description" tag="p">{{ company.description }}</MutedText>

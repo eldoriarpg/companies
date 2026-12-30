@@ -18,6 +18,7 @@ import de.eldoria.companies.data.wrapper.company.Application;
 import de.eldoria.companies.data.wrapper.company.CompanyProfile;
 import de.eldoria.companies.data.wrapper.company.DetailsResult;
 import de.eldoria.companies.data.wrapper.company.Invite;
+import de.eldoria.companies.data.wrapper.company.SimpleCompany;
 import de.eldoria.companies.events.company.CompanyApplicationAnswerEvent;
 import de.eldoria.companies.events.company.CompanyApplicationEvent;
 import de.eldoria.companies.events.company.CompanyApplicationWithdrawEvent;
@@ -216,7 +217,21 @@ public final class MembershipService {
      * @return the outcome
      */
     public CompletableFuture<Outcome> join(OfflinePlayer player, String companyName) {
-        return run(() -> joinNow(player, companyName));
+        return run(() -> joinNow(
+                player,
+                companyData.retrieveCompanyByName(companyName).asFuture().join()));
+    }
+
+    /**
+     * Joins a company that is open to everyone, by its id, so a rename in between cannot lead to another company.
+     *
+     * @param player  joining player
+     * @param company id of the company
+     * @return the outcome
+     */
+    public CompletableFuture<Outcome> join(OfflinePlayer player, int company) {
+        return run(() -> joinNow(
+                player, companyData.retrieveCompanyById(company).asFuture().join()));
     }
 
     /**
@@ -247,7 +262,25 @@ public final class MembershipService {
      * @return the outcome
      */
     public CompletableFuture<Outcome> apply(OfflinePlayer player, String companyName, String message) {
-        return run(() -> applyNow(player, companyName, message));
+        return run(() -> applyNow(
+                player,
+                () -> companyData.retrieveCompanyByName(companyName).asFuture().join(),
+                message));
+    }
+
+    /**
+     * Applies to a company that accepts applications, by its id, so a rename in between cannot lead to another company.
+     *
+     * @param player  applying player
+     * @param company id of the company
+     * @param message message to the members, on one line
+     * @return the outcome
+     */
+    public CompletableFuture<Outcome> apply(OfflinePlayer player, int company, String message) {
+        return run(() -> applyNow(
+                player,
+                () -> companyData.retrieveCompanyById(company).asFuture().join(),
+                message));
     }
 
     /**
@@ -415,8 +448,7 @@ public final class MembershipService {
                 Values.text(COMPANY_NAME, invite.get().companyName()));
     }
 
-    private Outcome joinNow(OfflinePlayer player, String companyName) {
-        var company = companyData.retrieveCompanyByName(companyName).asFuture().join();
+    private Outcome joinNow(OfflinePlayer player, Optional<SimpleCompany> company) {
         if (company.isEmpty()) return Outcome.failure("error.unknownCompany");
         if (company.get().joinMode() != JoinMode.OPEN) {
             return Outcome.failure(
@@ -426,7 +458,7 @@ public final class MembershipService {
         return joinCompany(player, company.get().id(), "error.alreadyMember");
     }
 
-    private Outcome applyNow(OfflinePlayer player, String companyName, String message) {
+    private Outcome applyNow(OfflinePlayer player, Supplier<Optional<SimpleCompany>> found, String message) {
         var text = singleLine(message);
         if (text.isEmpty()) return Outcome.failure("company.apply.error.empty");
         var joining = settings.get().joining();
@@ -434,8 +466,7 @@ public final class MembershipService {
             return Outcome.failure(
                     "company.apply.error.tooLong", Values.number("max_length", joining.maxApplicationLength()));
         }
-        var optCompany =
-                companyData.retrieveCompanyByName(companyName).asFuture().join();
+        var optCompany = found.get();
         if (optCompany.isEmpty()) return Outcome.failure("error.unknownCompany");
         var company = optCompany.get();
         var named = Values.text(COMPANY_NAME, company.name());

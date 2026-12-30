@@ -56,7 +56,8 @@ The menu leads to these views:
 | **Portfolio** | Your start page: what your company is processing (positions), your own orders, your company's treasury and what happened in your company lately. |
 | **Order book** | Every open order. Filter and search it, open an order, accept it for your company or place a new one. |
 | **Market** | Prices of the delivered orders per item, and the items whose price moved most. |
-| **Company** | Your company's members, applications, profile, treasury and areas. Without a company, you found one here. |
+| **Company** | Your company's members, applications, profile, treasury and areas. Without a company, you answer your invites, find a company to join or found one here. |
+| **Companies** | Every company of the server, with its profile. Join one, apply to it or answer its invite. |
 | **Inbox** | Notifications about your orders and your company, also the ones from while you were offline. |
 | **Events** | Goals, contests and server events that run or start soon. |
 | **Jobs** | Jobs your company holds, open jobs to take, and your own jobs, when the server uses jobs. |
@@ -109,8 +110,30 @@ The company page shows your company's members and their permissions, open applic
 the [areas](../companies/areas.md) the company holds, by the name their plot or region plugin gives them, with how it
 got each and until when a rent is paid, and its [home](../companies/home.md). Areas and the home are changed in game.
 The server's [perks](../companies/perks.md) are listed there too, with the ones your company owns; members with
-`manage_perks` buy one from the treasury. Without a company, you [found one](../companies/founding-and-joining.md) here;
-the dashboard shows the price first.
+`manage_perks` buy one from the treasury. Without a company, the page lists your invites to accept or decline, leads to
+the company registry, and lets you [found a company](../companies/founding-and-joining.md); the dashboard shows the
+price first.
+
+### Companies
+
+The **Companies** page lists every company of the server: its tag, name, level, members against the member limit and
+join mode. Search it by name or tag, sort it by level, name, members or founding date in either direction, and tick
+**Taking members** to see only open companies and those that take applications. The rankings lead to the same
+profiles: a company's name there opens its profile.
+
+A company's profile shows what `/company profile` shows in game: tag and name in the company colour, description, level,
+rank, founding date, join mode, owner and members. Without a company of your own, the profile also offers what its
+join mode allows:
+
+| Join mode | On the profile |
+|---|---|
+| Open | **Join**, asked once more before you join. |
+| Applications | **Apply** with a one-line message to the members who decide, and **Withdraw the application** while it is open. |
+| Invite only | No button; the profile shows that the company takes invited players only. |
+
+If the company invited you, its profile shows **Accept the invite** and **Decline**, whatever its join mode. A company
+at its member limit takes nobody in. Once you have joined, the dashboard moves on to your new company's page.
+The same rules apply as in game, see [Founding and joining](../companies/founding-and-joining.md).
 
 ### Market
 
@@ -203,6 +226,8 @@ game. When the server refuses, the dashboard shows its reason. Each action has i
 | Company | Hand the company to a member; you stay a member without owner rights (owner only) |
 | Company | Dissolve the company after typing its name: its orders go back to the order book, delivered items to the members who delivered them, the treasury is paid out to you (owner only) |
 | Company | Found a company when you have none; the dashboard shows the price first and takes it from your balance, also while you are not online |
+| Companies | Join an open company, apply to one or take your application back, when you have no company |
+| Company, Companies | Accept or decline an invite, when you have no company |
 | Company | Accept or deny an application, take back an invite (needs *invite*) |
 | Company | Edit description, tag and colour, change how players join (needs *edit profile*) |
 | Company | Rename the company, paid by you or from the treasury; the dashboard shows the price first (owner only) |

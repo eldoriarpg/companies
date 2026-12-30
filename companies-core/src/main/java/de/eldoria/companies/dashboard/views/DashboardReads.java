@@ -83,6 +83,8 @@ public final class DashboardReads {
             Actions.MARKET_TOP,
             Actions.MARKET_MOVERS,
             Actions.APPLICATIONS_LIST,
+            Actions.COMPANIES_LIST,
+            Actions.COMPANIES_PROFILE,
             Actions.TREASURY_LOG,
             Actions.ORDERS_CATALOGUE,
             Actions.ORDERS_ITEMS);
@@ -101,6 +103,8 @@ public final class DashboardReads {
             Features.COMPANY_PROFILE,
             Features.COMPANY_TREASURY,
             Features.COMPANY_CREATE,
+            Features.COMPANY_JOIN,
+            Features.COMPANIES,
             Features.ADMIN_ORDERS,
             Features.ADMIN_PLAYERS,
             Features.ADMIN_COMPANIES,
@@ -176,6 +180,8 @@ public final class DashboardReads {
                 data(request, market(args, Optional.of(args.path("query").asString(""))));
             case Actions.MARKET_ITEM -> marketItem(request, args);
             case Actions.APPLICATIONS_LIST -> applications(request, player);
+            case Actions.COMPANIES_LIST -> companies(request, args);
+            case Actions.COMPANIES_PROFILE -> companyProfile(request, player, args);
             case Actions.TREASURY_LOG -> treasuryLog(request, player, args);
             case Actions.ORDERS_CATALOGUE -> data(request, sources.catalogue().get());
             case Actions.ORDERS_ITEMS ->
@@ -457,6 +463,29 @@ public final class DashboardReads {
                 row.orders(),
                 changes.get(row.material()),
                 shop));
+    }
+
+    private ActionResult companies(ActionRequest request, JsonNode args) {
+        var sort = args.hasNonNull("sort")
+                ? Views.CompanySort.of(args.path("sort").asString(""))
+                : Optional.of(Views.CompanySort.LEVEL);
+        if (sort.isEmpty()) return refused(request, "dashboard.invalid");
+        var asc = args.hasNonNull("sort") && args.path("asc").asBoolean(false);
+        var query = new Views.CompanyQuery(
+                page(args),
+                args.path("search").asString(""),
+                sort.get(),
+                asc,
+                args.path("recruiting").asBoolean(false));
+        return data(request, views.companies(query));
+    }
+
+    private ActionResult companyProfile(ActionRequest request, UUID player, JsonNode args) {
+        var company = args.path("company").asInt(0);
+        if (company <= 0) return refused(request, "dashboard.invalid");
+        return views.companyProfile(company, player)
+                .map(profile -> data(request, profile))
+                .orElseGet(() -> refused(request, "error.unknownCompany"));
     }
 
     private ActionResult applications(ActionRequest request, UUID player) {

@@ -1347,6 +1347,8 @@
     "company.perks" : { },
     "company.create" : { },
     "company.disband" : { },
+    "company.join" : { },
+    "companies" : { },
     "inbox" : { },
     "rankings" : { },
     "market" : { },
@@ -1478,6 +1480,27 @@
     },
     "company.disband" : {
       "feature" : "company.disband"
+    },
+    "company.join" : {
+      "feature" : "company.join"
+    },
+    "company.join.apply" : {
+      "feature" : "company.join"
+    },
+    "company.join.withdraw" : {
+      "feature" : "company.join"
+    },
+    "company.join.invite.accept" : {
+      "feature" : "company.join"
+    },
+    "company.join.invite.deny" : {
+      "feature" : "company.join"
+    },
+    "companies.list" : {
+      "feature" : "companies"
+    },
+    "companies.profile" : {
+      "feature" : "companies"
     },
     "inbox.page" : {
       "feature" : "inbox"

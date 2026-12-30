@@ -78,7 +78,22 @@ public final class CompanyWrites {
             Actions.PERKS_BUY,
             Actions.MEMBERS_TRANSFER,
             Actions.COMPANY_CREATE,
-            Actions.COMPANY_DISBAND);
+            Actions.COMPANY_DISBAND,
+            Actions.JOIN,
+            Actions.JOIN_APPLY,
+            Actions.JOIN_WITHDRAW,
+            Actions.JOIN_INVITE_ACCEPT,
+            Actions.JOIN_INVITE_DENY);
+
+    /**
+     * The actions that get a player into a company or answer one, by the company's id.
+     */
+    public static final Set<String> JOIN_ACTIONS = Set.of(
+            Actions.JOIN,
+            Actions.JOIN_APPLY,
+            Actions.JOIN_WITHDRAW,
+            Actions.JOIN_INVITE_ACCEPT,
+            Actions.JOIN_INVITE_DENY);
 
     private static final String INVALID = "dashboard.invalid";
 
@@ -191,6 +206,41 @@ public final class CompanyWrites {
                 request,
                 sources.companies().found(player, name).join(),
                 company -> Map.of("company", company, "price", price));
+    }
+
+    /**
+     * Joins an open company, applies to one, takes the application back, or accepts or declines an invite, as
+     * {@code /company join}, {@code /company apply} and {@code /company invites} do, by the company's id. As in game,
+     * every one but declining an invite needs the permission to join companies, checked against the permissions
+     * remembered with the session.
+     *
+     * @param request     the action, one of {@link #JOIN_ACTIONS}
+     * @param player      the session's player
+     * @param permissions the permissions remembered with the session
+     * @param args        the arguments: {@code company}, and {@code message} for an application
+     * @return the result, the company id when it worked
+     */
+    ActionResult join(ActionRequest request, UUID player, Set<String> permissions, JsonNode args) {
+        if (!request.name().equals(Actions.JOIN_INVITE_DENY) && !permissions.contains(Permission.Company.JOIN)) {
+            return answers.refused(request, "error.permission.joinCompany");
+        }
+        var company = args.path("company").asInt(0);
+        if (company <= 0) return answers.refused(request, INVALID);
+        var memberships = sources.memberships();
+        var joining = offline(player);
+        var outcome =
+                switch (request.name()) {
+                    case Actions.JOIN -> memberships.join(joining, company);
+                    case Actions.JOIN_APPLY ->
+                        memberships.apply(joining, company, args.path("message").asString(""));
+                    case Actions.JOIN_WITHDRAW -> memberships.withdraw(joining, company);
+                    case Actions.JOIN_INVITE_ACCEPT -> memberships.acceptInvite(joining, company);
+                    case Actions.JOIN_INVITE_DENY -> memberships.denyInvite(joining, company);
+                    default -> null;
+                };
+        if (outcome == null) return answers.refused(request, "dashboard.unsupported");
+        var done = outcome.join();
+        return done.success() ? answers.data(request, Map.of("company", company)) : membershipRefused(request, done);
     }
 
     private ActionResult disband(ActionRequest request, UUID player, JsonNode args) {
